@@ -1,0 +1,7 @@
+{
+  "mock_mode": true,
+  "supabase_endpoint": "https://supabase-demo.supabase.co/rest/v1/items",
+  "nav_api_url": "https://example.com/nav/api/quotes",
+  "google_sheet_id": "${GOOGLE_SHEETS_DOC_ID}",
+  "admin_email": "${SALES_ADMIN_EMAIL}"
+}

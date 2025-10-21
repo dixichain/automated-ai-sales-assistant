@@ -1,0 +1,14 @@
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets
+.env
+*.local
+config/settings.json
+
+# n8n backups or exports
+*.backup
+*.tmp

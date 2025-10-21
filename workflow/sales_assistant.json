@@ -1,0 +1,3653 @@
+{
+  "name": "Sales Assistant_30/09",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "output": "raw",
+        "filters": {
+          "readStatus": "unread"
+        },
+        "options": {
+          "downloadAttachments": "={{ true }}"
+        }
+      },
+      "id": "fe42271d-6ae1-49d5-92aa-a61f6695872c",
+      "name": "trigger",
+      "type": "n8n-nodes-base.microsoftOutlookTrigger",
+      "position": [
+        3088,
+        -48
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "25420e61-3ced-42cc-921c-1f33b9e37621",
+              "leftValue": "={{ $(\"validate_client_id\").all().length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3616,
+        -48
+      ],
+      "id": "829c6ba2-33f4-479e-9119-dc4df96a512e",
+      "name": "if_id_found"
+    },
+    {
+      "parameters": {
+        "url": "${NAV_API_URL}/api/beta/customers",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "$filter",
+              "value": "=contains(emailList, '{{ $json.from.emailAddress.address.toLowerCase()}}')"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3296,
+        -48
+      ],
+      "id": "ea369877-1daf-4448-9e46-c359e7b5cde2",
+      "name": "validate_client_id",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toRecipients": "${SALES_ADMIN_EMAIL}",
+        "subject": "Kaufanfrage von unbekanntem Kunden",
+        "bodyContent": "=Hallo Elena, \n \nbitte diesen Kunden prüfen und im Navision anlegen.\n\nKunden email address: {{ $('trigger').item.json.from.emailAddress.address }}\n\nDanke ",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        3616,
+        -256
+      ],
+      "id": "648a2887-8852-47b8-a14b-57da2502ea4e",
+      "name": "client_not_found",
+      "webhookId": "REDACTED",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_DOC_ID}",
+          "mode": "list",
+          "cachedResultName": "CaseRegistry",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_SHEET_GID}",
+          "mode": "list",
+          "cachedResultName": "Cases",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "caseId",
+              "lookupValue": "={{ $('extract_case_and_ids').all()[0].json.caseIdFromSubject }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3856,
+        -256
+      ],
+      "id": "16c12be5-c10c-4f69-9d87-0cb358421455",
+      "name": "fetch_case",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d2ddd51f-2029-4522-876e-6cb42fe57e15",
+              "leftValue": "={{ $('extract_case_and_ids').all()[0].json.caseIdFromSubject }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3824,
+        -64
+      ],
+      "id": "304d7fab-87aa-4008-b398-f8c9cdb9660a",
+      "name": "If_case"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfd20fe8-8534-4a31-87eb-6d62589d21dd",
+              "name": "caseIdFromSubject",
+              "value": "={{ ($items(\"trigger\")[0].json.subject || '').match(/(CASE-\\d{14}-\\d{1,3})/)?.[1] || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3296,
+        192
+      ],
+      "id": "f55dc57f-0abb-44af-ad9c-759dae658861",
+      "name": "extract_case_and_ids"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "messageId": {
+          "__rl": true,
+          "value": "={{ $('trigger').all()[0].json.id }}",
+          "mode": "id"
+        },
+        "updateFields": {
+          "isRead": true
+        }
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        3408,
+        416
+      ],
+      "id": "29ee0c49-dfc6-4181-9767-a58e271185a7",
+      "name": "mark_read",
+      "webhookId": "REDACTED",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f8053b8c-b3e5-403c-b5bf-7512f849aa1a",
+              "leftValue": "={{ $(\"fetch_case\").all().length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4016,
+        -256
+      ],
+      "id": "68a31fe2-b1b4-4a11-865b-4aaa9b1010c5",
+      "name": "If_guard"
+    },
+    {
+      "parameters": {
+        "toRecipients": "${SALES_ADMIN_EMAIL}",
+        "subject": "Kaufanfrage von unbekanntem Kunden",
+        "bodyContent": "=Hallo Elena, \n \nbitte diesen Kunden prüfen und im Navision anlegen.\n\nKunden email address: {{ $('trigger').item.json.from.emailAddress.address }}\n\nDanke ",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        4016,
+        -448
+      ],
+      "id": "52f8e5e4-3645-4118-8751-7ec7ffa37d9f",
+      "name": "case_not_found",
+      "webhookId": "REDACTED",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "166d8469-7257-43d4-b075-dd1ca650e605",
+              "name": "customerId",
+              "value": "={{ $json.value[0].id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3440,
+        -48
+      ],
+      "id": "140a64e0-5b3c-4f85-89b1-bd61d1c1d3d6",
+      "name": "normalize_client_id"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=#step 1\nRead the incoming email: {{ $('universal_extractor').all()[0].json.email.text_clean }} \n\nto extract the following if found: \nrequestedProduct \nrequestedQuantity \nrequestedUnit\nrequestedDimension\nrequestedLength\ndelivery request (yes\\no) \ndelivery address \ndelivery date \n\nif other speicifications were mentioned include them as well.\n\t\n\n#step 2 \nmatch identified products using Supabase tool: \nget id, displayName, steelGrade, baseUnitOfMeasure, unitPrice, specWeight, shape, width, height, length, and availableQty. filter by name, shape, width, diameter, height, length and steelGrade, calculate count of items in returned json. \n\nif identical matching 1:1 is NOT possible, or more than one item identified per extracted product, then mark \"matchSuccess\" = false.\n\ncheck if the reqeuestedUnit matches the baseUnitOfMeasure of matched products and mark unitMatch accordingly (true\\false).\n\ngenerate a brief match report to determine whats the missing factor to achieve 1:1 match > \"matchReport\".",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "={\n  \"type\": \"object\",\n  \"properties\": {\n    \"extracted\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"products\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"name\": { \"type\": \"string\" },\n              \"requestedQuantity\": { \"type\": \"number\" },\n              \"requestedUnit\": {\n                \"type\": \"string\",\n                \"enum\": [\"kg\", \"STK\", \"m\", \"t\"]\n              },\n              \"requestedSteelGrade\": { \"type\": [\"string\", \"null\"] },\n              \"requestedLength\": { \"type\": [\"number\", \"null\"] },\n              \"requestedDimension\": {\n                \"oneOf\": [\n                  {\n                    \"type\": \"object\",\n                    \"properties\": {\n                      \"diameter\": { \"type\": \"number\" }\n                    },\n                    \"required\": [\"diameter\"],\n                    \"additionalProperties\": false\n                  },\n                  {\n                    \"type\": \"object\",\n                    \"properties\": {\n                      \"width\": { \"type\": \"number\" },\n                      \"height\": { \"type\": \"number\" }\n                    },\n                    \"required\": [\"width\", \"height\"],\n                    \"additionalProperties\": false\n                  },\n                  { \"type\": \"null\" }\n                ]\n              }\n            },\n            \"required\": [\"name\", \"requestedQuantity\", \"requestedUnit\"],\n            \"additionalProperties\": true\n          }\n        },\n        \"delivery\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"deliveryRequest\": { \"type\": \"boolean\" },\n            \"deliveryAddress\": { \"type\": [\"string\", \"null\"] },\n            \"deliveryDate\": { \"type\": [\"string\", \"null\"] }\n          },\n          \"required\": [\"deliveryRequest\", \"deliveryAddress\", \"deliveryDate\"]\n        }\n      },\n      \"required\": [\"products\", \"delivery\"]\n    },\n    \"matchedProducts\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"id\": { \"type\": \"string\" },\n          \"displayName\": { \"type\": \"string\" },\n          \"category\": { \"type\": \"string\" },\n          \"availableQty\": { \"type\": \"number\" },\n          \"type\": { \"type\": \"string\" },\n          \"baseUnitOfMeasure\": { \"type\": \"string\" },\n          \"specWeight\": { \"type\": \"number\" },\n          \"unitPrice\": { \"type\": \"number\" },\n          \"steelGrade\": { \"type\": [\"string\", \"null\"] },\n          \"shape\": { \"type\": [\"string\", \"null\"] },\n          \"width\": { \"type\": [\"number\", \"null\"] },\n          \"thickness\": { \"type\": [\"number\", \"null\"] },\n          \"diameter\": { \"type\": [\"number\", \"null\"] },\n          \"height\": { \"type\": [\"number\", \"null\"] },\n          \"length\": { \"type\": [\"number\", \"null\"] }\n        },\n        \"required\": [\"displayName\", \"id\", \"type\", \"baseUnitOfMeasure\"]\n      }\n    },\n    \"matchSuccess\": { \"type\": \"boolean\" },\n    \"matchReport\": { \"type\": \"string\" },\n    \"unitMatch\": { \"type\": \"boolean\" },\n  \"required\": [\"extracted\", \"matchedProducts\", \"matchSuccess\", \"matchReport\", \"unitMatch\"]\n}}\n\nMUST obey rules:\n#1 Items Supabase: \n- get id, displayName, category, available qty, unitPrice, category, baseUnitOfMeasure and specWeight price of item filtered by name, type, shape, width, thickness, diameter, height, length and steelGrade, calculate count of items in returned json. \n\n#2 Extract only unique products. \n\n#3 ALWAYS check if requestedUnit matches the baseUnitOfMeasure > unitMatch (true\\false)",
+          "returnIntermediateSteps": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        3856,
+        192
+      ],
+      "id": "481e0232-1909-4643-973b-cce5f9269b76",
+      "name": "classifier"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "id": "2c7c7f35-0fd4-435a-b156-c9dd76e01367",
+      "name": "classifier_model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        3856,
+        368
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// RFC4122 v4 UUID generator\nfunction uuidv4() {\n  const rnds = Array.from({ length: 16 }, () => Math.floor(Math.random() * 256));\n  rnds[6] = (rnds[6] & 0x0f) | 0x40; // version 4\n  rnds[8] = (rnds[8] & 0x3f) | 0x80; // variant\n  const hex = rnds.map(b => b.toString(16).padStart(2, '0'));\n  return [\n    hex.slice(0, 4).join(''),\n    hex.slice(4, 6).join(''),\n    hex.slice(6, 8).join(''),\n    hex.slice(8, 10).join(''),\n    hex.slice(10, 16).join('')\n  ].join('-');\n}\n\n// For each item, add caseId and caseUuid\nreturn items.map(item => {\n  const ts = new Date();\n  const stamp = ts.toISOString().replace(/[-:.TZ]/g, '').slice(0, 14); // YYYYMMDDHHMMSS\n  const short = Math.floor(Math.random() * 1000).toString().padStart(3, '0');\n\n  item.json.caseId = `CASE-${stamp}-${short}`; // human-facing ID\n  item.json.caseUuid = uuidv4();               // internal UUID\n\n  return item;\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4272,
+        192
+      ],
+      "id": "954f86ae-e47c-405d-af94-d0681db91833",
+      "name": "coin_case"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3856,
+        640
+      ],
+      "id": "4cd7bfb7-ee02-410f-8798-44ab3e44dbea",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"extracted\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"products\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"name\": { \"type\": \"string\" },\n              \"requestedQuantity\": { \"type\": \"number\" },\n              \"requestedUnit\": {\n                \"type\": \"string\",\n                \"enum\": [\"kg\", \"STK\", \"m\", \"t\"]\n              },\n              \"requestedSteelGrade\": { \"type\": [\"string\", \"null\"] },\n              \"requestedLength\": { \"type\": [\"number\", \"null\"] },\n              \"requestedDimension\": {\n                \"oneOf\": [\n                  {\n                    \"type\": \"object\",\n                    \"properties\": {\n                      \"diameter\": { \"type\": \"number\" }\n                    },\n                    \"required\": [\"diameter\"],\n                    \"additionalProperties\": false\n                  },\n                  {\n                    \"type\": \"object\",\n                    \"properties\": {\n                      \"width\": { \"type\": \"number\" },\n                      \"height\": { \"type\": \"number\" }\n                    },\n                    \"required\": [\"width\", \"height\"],\n                    \"additionalProperties\": false\n                  },\n                  { \"type\": \"null\" }\n                ]\n              }\n            },\n            \"required\": [\"name\", \"requestedQuantity\", \"requestedUnit\"],\n            \"additionalProperties\": true\n          }\n        },\n        \"delivery\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"deliveryRequest\": { \"type\": \"boolean\" },\n            \"deliveryAddress\": { \"type\": [\"string\", \"null\"] },\n            \"deliveryDate\": { \"type\": [\"string\", \"null\"] }\n          },\n          \"required\": [\"deliveryRequest\", \"deliveryAddress\", \"deliveryDate\"]\n        }\n      },\n      \"required\": [\"products\", \"delivery\"]\n    },\n    \"matchedProducts\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"id\": { \"type\": \"string\" },\n          \"displayName\": { \"type\": \"string\" },\n          \"category\": { \"type\": \"string\" },\n          \"availableQty\": { \"type\": \"number\" },\n          \"type\": { \"type\": \"string\" },\n          \"baseUnitOfMeasure\": { \"type\": \"string\" },\n          \"specWeight\": { \"type\": \"number\" },\n          \"unitPrice\": { \"type\": \"number\" },\n          \"steelGrade\": { \"type\": [\"string\", \"null\"] },\n          \"shape\": { \"type\": [\"string\", \"null\"] },\n          \"width\": { \"type\": [\"number\", \"null\"] },\n          \"thickness\": { \"type\": [\"number\", \"null\"] },\n          \"diameter\": { \"type\": [\"number\", \"null\"] },\n          \"height\": { \"type\": [\"number\", \"null\"] },\n          \"length\": { \"type\": [\"number\", \"null\"] }\n        },\n        \"required\": [\"displayName\", \"id\", \"type\", \"baseUnitOfMeasure\"]\n      }\n    },\n    \"matchSuccess\": { \"type\": \"boolean\" },\n    \"matchReport\": { \"type\": \"string\" },\n    \"unitMatch\": { \"type\": \"boolean\" },\n  \"required\": [\"extracted\", \"matchedProducts\", \"matchSuccess\", \"matchReport\", \"unitMatch\"]\n}}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        4000,
+        368
+      ],
+      "id": "5a53a765-3d7b-46dc-9c12-00d630204afc",
+      "name": "parser"
+    },
+    {
+      "parameters": {
+        "jsCode": "// extract_emails – robust for Outlook/Graph payloads, list or single\n\nfunction decodeEntities(s) {\n  return String(s || '')\n    .replace(/&nbsp;/gi, ' ')\n    .replace(/&amp;/gi, '&')\n    .replace(/&lt;/gi, '<')\n    .replace(/&gt;/gi, '>')\n    .replace(/&quot;/gi, '\"')\n    .replace(/&#39;/g, \"'\");\n}\n\n// Conservative HTML → text (preserve structure; no hard collapsing)\nfunction htmlToText(html) {\n  if (!html) return '';\n  let s = String(html);\n\n  // strip dangerous/non-content blocks\n  s = s\n    .replace(/<!DOCTYPE[\\s\\S]*?>/gi, '')\n    .replace(/<!--[\\s\\S]*?-->/g, '')\n    .replace(/<style[\\s\\S]*?<\\/style>/gi, '')\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, '')\n    .replace(/<\\/?(head|meta|link)[^>]*>/gi, '');\n\n  // structural newlines\n  s = s\n    .replace(/<hr[^>]*>/gi, '\\n----------------------------------------\\n')\n    .replace(/<br\\s*\\/?>/gi, '\\n')\n    .replace(/<\\/(p|div|section|article|header|footer|h[1-6]|li|tr)>/gi, '\\n');\n\n  // list bullets\n  s = s\n    .replace(/<li[^>]*>\\s*/gi, '- ')\n    .replace(/<\\/li>/gi, '\\n');\n\n  // table cell spacing\n  s = s\n    .replace(/<\\/t[hd]>/gi, '\\t')\n    .replace(/<\\/tr>/gi, '\\n');\n\n  // strip remaining tags\n  s = s.replace(/<[^>]+>/g, '');\n\n  // decode entities and normalize newlines gently\n  s = decodeEntities(s)\n    .replace(/\\r/g, '')\n    .replace(/[ \\t]+\\n/g, '\\n')\n    .replace(/\\n{4,}/g, '\\n\\n') // keep blank lines but avoid huge gaps\n    .trim();\n\n  return s;\n}\n\nfunction normalizeSpaces(s) {\n  return String(s || '')\n    .replace(/[–—]/g, '-')\n    .replace(/\\r/g, '')\n    .replace(/\\t/g, ' ')\n    .replace(/[ \\u00A0]{2,}/g, ' ')\n    .replace(/\\n{4,}/g, '\\n\\n')\n    .trim();\n}\n\nfunction lowerClean(s) {\n  return String(s || '')\n    .toLowerCase()\n    .replace(/ß/g, 'ss')\n    .replace(/[–—]/g, '-')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nconst outs = [];\n\nfor (const item of $input.all()) {\n  const j = item.json || {};\n\n  // Graph may return arrays under body.value or value\n  const list = Array.isArray(j?.body?.value) ? j.body.value\n             : Array.isArray(j?.value)       ? j.value\n             : null;\n\n  const msgs = list && list.length ? list : [j];\n\n  for (const m of msgs) {\n    const subject = m.subject || '';\n\n    // Prefer full bodies, never bodyPreview (it is truncated)\n    const contentType = (m.uniqueBody?.contentType || m.body?.contentType || '').toLowerCase();\n    const rawBody = m.uniqueBody?.content ?? m.body?.content ?? '';\n\n    let html = '';\n    let text = '';\n\n    if (contentType === 'html') {\n      html = rawBody || '';\n      text = htmlToText(html);\n    } else {\n      // contentType \"text\" or unknown → treat as plain text\n      text = decodeEntities(rawBody || '');\n      // if you want a minimal HTML fallback, wrap paragraphs:\n      // html = '<p>' + text.replace(/\\n{2,}/g, '</p><p>').replace(/\\n/g, '<br>') + '</p>';\n      html = rawBody && contentType ? '' : (rawBody ? '' : '');\n    }\n\n    // If we still have no text but we do have some html (edge cases), convert now\n    if (!text && html) text = htmlToText(html);\n\n    // Gentle normalization for the \"text\" field; keep structure\n    const textNormalized = normalizeSpaces(text);\n\n    const from =\n      m.from?.emailAddress?.address ||\n      m.sender?.emailAddress?.address ||\n      '';\n\n    const messageId = m.internetMessageId || m.id || null;\n\n    // carry caseId if upstream added it at either container level\n    const caseId = j.caseId ?? m.caseId ?? (j.case && j.case.caseId) ?? null;\n\n    outs.push({\n      json: {\n        email: {\n          html: html || '',              // full HTML when available\n          text: textNormalized,          // full text, lightly normalized\n          text_clean: lowerClean(text),  // ultra-compact, lowercase normalized\n        },\n        subject,\n        from,\n        messageId,\n        caseId\n      }\n    });\n  }\n}\n\nreturn outs;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        192
+      ],
+      "id": "6c71c407-1b6d-4591-b18e-41dfde77aa14",
+      "name": "universal_extractor"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_DOC_ID}",
+          "mode": "list",
+          "cachedResultName": "CaseRegistry",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_SHEET_GID}",
+          "mode": "list",
+          "cachedResultName": "Cases",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "caseId": "={{ $('coin_case').item.json.caseId }}",
+            "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('status', `case status`, 'string') }}",
+            "intitalReply": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('intitalReply', `a brief summary of results`, 'string') }}"
+          },
+          "matchingColumns": [
+            "caseId"
+          ],
+          "schema": [
+            {
+              "id": "caseId",
+              "displayName": "caseId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ticketEmail",
+              "displayName": "ticketEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "customerId",
+              "displayName": "customerId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deliveryRequest",
+              "displayName": "deliveryRequest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deliveryDate",
+              "displayName": "deliveryDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deliveryAddress",
+              "displayName": "deliveryAddress",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deliveryReady",
+              "displayName": "deliveryReady",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "requestedItem",
+              "displayName": "requestedItem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "unitMatch",
+              "displayName": "unitMatch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "convertUnit",
+              "displayName": "convertUnit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "convSuccess",
+              "displayName": "convSuccess",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "matchSuccess",
+              "displayName": "matchSuccess",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "inititalMatchReport",
+              "displayName": "inititalMatchReport",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "matchedItem",
+              "displayName": "matchedItem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "refinMatch",
+              "displayName": "refinMatch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "inititalPurchaseRequest",
+              "displayName": "inititalPurchaseRequest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "intitalReply",
+              "displayName": "intitalReply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "caseUpdate",
+              "displayName": "caseUpdate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "conversationId",
+              "displayName": "conversationId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "MessageId",
+              "displayName": "MessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "InternetMessageId",
+              "displayName": "InternetMessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "createdAt",
+              "displayName": "createdAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "updatedAt",
+              "displayName": "updatedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        4784,
+        640
+      ],
+      "id": "084c6cb7-8500-4f11-be9f-025df7364641",
+      "name": "case_creator",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "output": "raw",
+        "filtersUI": {
+          "values": {
+            "filters": {
+              "custom": "=conversationId eq '{{ $('trigger').item.json.conversationId }}'",
+              "sender": "={{ $json.from }}"
+            }
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        3008,
+        416
+      ],
+      "id": "da73333c-e481-446e-b1a1-cac17f370d0f",
+      "name": "thread",
+      "webhookId": "REDACTED",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "try {\n  const MAX_MESSAGES = 12;\n  const MAX_CHARS_PER_MESSAGE = 2000;\n  const NOISE_PATTERNS = [\n    /i['’`]?ll save this draft/i,\n    /automated message/i,\n  ];\n\n  // ---------- Helpers ----------\n  const escapeHtml = (t) => String(t ?? '')\n    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')\n    .replace(/\"/g,'&quot;').replace(/'/g,'&#39;');\n\n  const looksLikeHtml = (s) =>\n    /<\\/?(p|div|span|br|ul|ol|li|a|b|i|strong|em|u|hr|h[1-6]|table|tr|td)[\\s>]/i.test(String(s||''));\n\n  // Outlook reply splitter markers (HTML)\n  const RE_HTML_SPLIT = new RegExp(\n    [\n      '<div[^>]+id=[\"\\']divRplyFwdMsg[\"\\'][^>]*>',     // Outlook desktop/web\n      '<div[^>]+id=[\"\\']appendonsend[\"\\'][^>]*>',      // “append on send”\n      '<blockquote[\\\\s>]',                              // quoted blocks\n      '<font[^>]*><b>From:</b>',                        // inline header\n      '<p><strong>From:</strong>'                       // inline header\n    ].join('|'),\n    'i'\n  );\n\n  // Plain-text reply splitter markers (lines of dashes/underscores or classic headers)\n  const RE_PLAIN_SPLIT = /^(?:[-_]{6,}|from:\\s.*\\n(?:sent|date):)/im;\n\n  // Strip quoted history from HTML body\n  function stripQuotedHtml(html) {\n    if (!html) return '';\n    let s = String(html);\n\n    // Cut at the first visible Outlook separator: often an <hr> immediately before headers\n    const hrIdx = s.search(/<hr[^>]*>/i);\n    if (hrIdx >= 0) {\n      const after = s.slice(hrIdx);\n      if (RE_HTML_SPLIT.test(after)) s = s.slice(0, hrIdx);\n    }\n\n    // Also cut at explicit markers if present without <hr>\n    const m = s.match(RE_HTML_SPLIT);\n    if (m && m.index > 0) s = s.slice(0, m.index);\n\n    return s;\n  }\n\n  // Strip quoted history from plain text\n  function stripQuotedPlain(text) {\n    if (!text) return '';\n    const s = String(text);\n    const m = s.match(RE_PLAIN_SPLIT);\n    if (m && m.index > 0) return s.slice(0, m.index).trimEnd();\n    return s;\n  }\n\n  // Minimal sanitizer (keep safe tags only; you already hard-sanitize in the email body step)\n  function sanitizeIncomingHtml(html) {\n    if (!html) return '';\n    let s = String(html)\n      .replace(/<!DOCTYPE[\\s\\S]*?>/gi,'')\n      .replace(/<!--[\\s\\S]*?-->/g,'')\n      .replace(/<\\/?(html|head|body)[^>]*>/gi,'')\n      .replace(/<style[\\s\\S]*?<\\/style>/gi,'');\n\n    // remove dangerous elements / handlers quickly\n    s = s.replace(/<\\s*(script|iframe|object|embed|form|input|button|select|textarea|link|meta|svg|math)[\\s\\S]*?<\\/\\s*\\1\\s*>/gi,'');\n    s = s.replace(/<\\s*(script|iframe|object|embed|form|link|meta|svg|math)[^>]*>/gi,'');\n    s = s.replace(/\\son[a-z]+\\s*=\\s*(['\"]).*?\\1/gi, '');\n\n    // allow-list of simple tags for thread rendering\n    const allowed = /^(p|div|span|br|ul|ol|li|a|b|i|strong|em|u|hr|h[1-6])$/i;\n    s = s.replace(/<\\s*\\/?\\s*([a-z0-9:-]+)([^>]*?)>/gi, (m, tag) => {\n      const t = tag.toLowerCase();\n      if (!allowed.test(t)) return '';\n      const isClose = /^<\\s*\\//.test(m); const self = /\\/\\s*>$/.test(m) || t==='br'||t==='hr';\n      if (t==='a'){ if (isClose) return '</a>'; return '<a>'; }\n      if (isClose) return `</${t}>`;\n      return `<${t}>`;\n    });\n\n    // collapse multiple <hr>\n    return s.replace(/(?:\\s*<hr\\s*\\/?>\\s*){2,}/gi,'<hr>').trim();\n  }\n\n  // Convert plain text → HTML (incl. dashed “rules” to <hr>)\n  function plainToHtml(text) {\n    if (!text) return '';\n    const s = String(text).replace(/\\r\\n/g,'\\n').replace(/\\r/g,'\\n').trim();\n    const lines = s.split('\\n');\n    const out = [];\n    let buff = [];\n\n    const flushP = () => {\n      if (!buff.length) return;\n      const para = escapeHtml(buff.join('\\n')).replace(/\\n/g,'<br>');\n      out.push(`<p>${para}</p>`);\n      buff = [];\n    };\n\n    for (const raw of lines) {\n      const line = raw.trimEnd();\n      if (/^[-_]{6,}$/.test(line)) { // turn long dashes/underscores into <hr>\n        flushP(); out.push('<hr>'); continue;\n      }\n      buff.push(line);\n    }\n    flushP();\n    return out.join('\\n');\n  }\n\n  // Truncate by text length without breaking tags: wrap a cut as plain <p>…</p>\n  function truncateHtmlSafe(html, limit) {\n    if (!html || limit <= 0) return '';\n    const textOnly = String(html).replace(/<[^>]+>/g, '');\n    if (textOnly.length <= limit) return html;\n    return `<p>${escapeHtml(textOnly.slice(0, limit))}…</p>`;\n  }\n\n  function recipientToText(rec) {\n    if (!rec) return null;\n    if (rec.emailAddress && (rec.emailAddress.address || rec.emailAddress.name)) {\n      return rec.emailAddress.name ? `${rec.emailAddress.name} <${rec.emailAddress.address}>` : rec.emailAddress.address;\n    }\n    if (rec.address || rec.name) return rec.name ? `${rec.name} <${rec.address}>` : rec.address;\n    if (typeof rec === 'string') return rec;\n    return null;\n  }\n\n  // ---------- Input & normalization ----------\n  const allItems = $input.all().map(i => i.json);\n  const triggerLike = allItems.find(j =>\n    j?.conversationId && j?.from?.emailAddress?.address && j?.receivedDateTime\n  ) || allItems[0];\n\n  // remember the trigger key so we never drop it\n  function makeKey(m){\n    return (m.id || m.internetMessageId || m.messageId || '').toString();\n  }\n  const triggerKey = makeKey(triggerLike || {});\n\n  function normalizeOne(m) {\n    // 1) pick body\n    let raw = m.body?.content ?? m.bodyContent ?? m.bodyPreview ?? m.content ?? '';\n\n    // 2) strip quoted history\n    if (looksLikeHtml(raw)) raw = stripQuotedHtml(raw); else raw = stripQuotedPlain(raw);\n\n    // 3) convert/sanitize\n    let body = looksLikeHtml(raw) ? sanitizeIncomingHtml(raw) : plainToHtml(raw);\n\n    // 4) truncate safely\n    if (body) body = truncateHtmlSafe(body, MAX_CHARS_PER_MESSAGE);\n\n    // 5) headers\n    const fromText =\n      m.from?.email || m.from?.address || m.from?.emailAddress?.address ||\n      m.sender?.email || m.sender?.address || m.sender?.emailAddress?.address ||\n      m.from || 'Unknown';\n\n    let toList = [];\n    if (Array.isArray(m.toRecipients)) toList = m.toRecipients.map(recipientToText).filter(Boolean);\n    else if (Array.isArray(m.to)) toList = m.to.map(recipientToText).filter(Boolean);\n    else if (Array.isArray(m.recipients)) toList = m.recipients.map(recipientToText).filter(Boolean);\n\n    return {\n      id: m.id || m.messageId || m.internetMessageId || null,\n      key: makeKey(m),\n      from: fromText,\n      date: m.receivedDateTime || m.sentDateTime || m.createdDateTime || null,\n      subject: m.subject || '',\n      body,\n      toRecipients: toList,\n      conversationIndex: m.conversationIndex || null,\n    };\n  }\n\n  const normalized = allItems.map(normalizeOne);\n  normalized.push(normalizeOne(triggerLike));\n\n  // ---------- de-dup ----------\n  const mapByKey = new Map();\n  for (const m of normalized) {\n    const k = m.key || `${m.from}|${m.date}|${m.subject}`;\n    mapByKey.set(k, m);\n  }\n  let cleaned = Array.from(mapByKey.values());\n\n  // ---------- filter noise (but never drop the trigger) ----------\n  cleaned = cleaned.filter(m => (m.key === triggerKey) || !NOISE_PATTERNS.some(rx => rx.test(m.body)));\n\n  // ---------- sort (date first; convIndex only as tiebreaker) ----------\n  cleaned.sort((a, b) => {\n    const ad = a.date ? Date.parse(a.date) : 0;\n    const bd = b.date ? Date.parse(b.date) : 0;\n    if (ad !== bd) return ad - bd;\n    const ai = a.conversationIndex || '';\n    const bi = b.conversationIndex || '';\n    return ai.localeCompare(bi);\n  });\n\n  // ---------- take tail & render ----------\n  const tail = cleaned.slice(Math.max(0, cleaned.length - MAX_MESSAGES));\n\n  const renderMessageHtml = (m) => {\n    const toText = (m.toRecipients && m.toRecipients.length) ? m.toRecipients.join(', ') : '[no recipients]';\n    const meta = `<p><strong>From:</strong> ${escapeHtml(m.from)}<br/>\n<strong>To:</strong> ${escapeHtml(toText)}<br/>\n<strong>Date:</strong> ${escapeHtml(m.date || 'unknown')}<br/>\n<strong>Subject:</strong> ${escapeHtml(m.subject || '[no subject]')}</p>`;\n    return `${meta}\\n${m.body || '<p>[empty]</p>'}`;\n  };\n  const renderQuotedMessageHtml = (m) =>\n    `<blockquote style=\"margin:0 0 0 8px; padding-left:8px; border-left:2px solid #ddd;\">${renderMessageHtml(m)}</blockquote>`;\n\n  const htmlParts = [];\n  if (tail.length === 0) {\n    htmlParts.push('<p>[no messages]</p>');\n  } else {\n    const newest = tail[tail.length - 1];\n    const prior = tail.slice(0, -1).reverse();\n    htmlParts.push(renderMessageHtml(newest));\n    if (prior.length) {\n      htmlParts.push('<hr>');\n      prior.forEach((m, i) => {\n        htmlParts.push(renderQuotedMessageHtml(m));\n        if (i < prior.length - 1) htmlParts.push('<hr>');\n      });\n    }\n  }\n\n  return [{ json: { threadHtml: htmlParts.join('\\n') } }];\n} catch (err) {\n  return [{ json: { threadHtml: `<p>Error: ${String(err && err.message || err)}</p>` } }];\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3136,
+        416
+      ],
+      "id": "fa8af107-0ade-4df0-b110-c90c3d2d0ac9",
+      "name": "thread_compiler"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "55dabc7f-fe40-429b-a115-643e262c4da4",
+              "name": "threadHtml",
+              "value": "={{ $json.threadHtml }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3280,
+        416
+      ],
+      "id": "23c69b8b-f33b-4a3c-b9cc-7d439794040d",
+      "name": "context"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ef131da8-002a-412d-a19b-52a60a26b92b",
+              "name": "extractedProducts",
+              "value": "={{ $json.output.extracted.products }}",
+              "type": "array"
+            },
+            {
+              "id": "7ba60ec3-7610-4d22-8a1f-4e7fe5e40635",
+              "name": "matchedProducts",
+              "value": "={{ $json.output.matchedProducts }}",
+              "type": "array"
+            },
+            {
+              "id": "5edfed6c-da6b-43af-ada3-404648cec6fc",
+              "name": "deliveryRequest",
+              "value": "={{ $json.output.extracted.deliveryRequest }}",
+              "type": "string"
+            },
+            {
+              "id": "73c2a7d4-0302-459a-ac7b-c1a05cffdae7",
+              "name": "deliveryAddress",
+              "value": "={{ $json.output.extracted.deliveryAddress }}",
+              "type": "string"
+            },
+            {
+              "id": "4eba4beb-66bd-4b89-ab15-77085b9f9b60",
+              "name": "deliveryDate",
+              "value": "={{ $json.output.extracted.deliveryDate }}",
+              "type": "string"
+            },
+            {
+              "id": "c136e7e7-1f95-4ff1-b895-f6c2009e712c",
+              "name": "matchedProducts",
+              "value": "={{ $json.output.matchedProducts }}",
+              "type": "array"
+            },
+            {
+              "id": "1a807aff-6e95-4b44-a4f6-243c68fff3c2",
+              "name": "matchSucces",
+              "value": "={{ $json.output.matchSucces }}",
+              "type": "boolean"
+            },
+            {
+              "id": "e4523c7d-dbc0-48ba-aace-593aad44562a",
+              "name": "matchReport",
+              "value": "={{ $json.output.matchReport }}",
+              "type": "string"
+            },
+            {
+              "id": "6692a72b-3044-4694-8335-e5f4b5b9928d",
+              "name": "sq_ready",
+              "value": "={{ $json.output.sq_ready }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4144,
+        192
+      ],
+      "id": "cd936f47-2102-4942-84bf-d98c3647c082",
+      "name": "clarify"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "id": "a057c4d9-55cf-46cb-b7f8-01a055751739",
+      "name": "classifier_model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        4208,
+        -128
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        4688,
+        384
+      ],
+      "id": "c015dbc2-94b8-4141-bf2e-80152b00dba5",
+      "name": "llm",
+      "credentials": {
+        "openAiApi": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $workflow.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        4736,
+        512
+      ],
+      "id": "0c04e320-1c6f-45ec-b4c3-8b2d23253b40",
+      "name": "RAM"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"subject\": \"string\",\n  \"output\": \"string\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        4832,
+        432
+      ],
+      "id": "d5c35a65-9785-4168-b117-c733414df125",
+      "name": "parser2"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $workflow.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        5120,
+        -64
+      ],
+      "id": "be54a6bb-8073-4b2d-bd7f-6606be924512",
+      "name": "RAM1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        5072,
+        -176
+      ],
+      "id": "8c7c88b2-faca-4811-8d80-d3cc4a440411",
+      "name": "llm1",
+      "credentials": {
+        "openAiApi": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": {
+          "__rl": true,
+          "value": "={{ $('trigger').all()[0].json.id }}",
+          "mode": "id"
+        },
+        "replyToSenderOnly": true,
+        "message": "={{(() => {\n  // Use the AI output from the current item: $json.output.output\n  const aiRaw = $json?.output?.output ?? '';\n  const threadRaw = $('thread_compiler')?.item?.json?.threadHtml ?? '';\n\n  // ---------- Helpers ----------\n  const escapeHtml = (t) => String(t ?? '')\n    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')\n    .replace(/\"/g,'&quot;').replace(/'/g,'&#39;');\n\n  // Detect if the input looks like HTML (basic heuristic)\n  const looksLikeHtml = (s) => {\n    const str = String(s || '');\n    return /<\\/?(p|div|span|br|ul|ol|li|a|b|i|strong|em|hr|table|thead|tbody|tr|td|h[1-6])[\\s>]/i.test(str);\n  };\n\n  // ---------- Sanitizer ----------\n  function sanitizeIncomingHtml(html) {\n    if (!html) return '';\n    let s = String(html);\n\n    // 1) Remove wrappers, doctype, styles\n    s = s\n      .replace(/<!DOCTYPE[\\s\\S]*?>/gi,'')\n      .replace(/<\\/?(html|head|body)[^>]*>/gi,'')\n      .replace(/<style[\\s\\S]*?<\\/style>/gi,'');\n\n    // 2) Remove dangerous or scriptable tags entirely\n    s = s.replace(/<\\s*(script|iframe|object|embed|form|input|button|select|textarea|link|meta|svg|math)[\\s\\S]*?<\\/\\s*\\1\\s*>/gi,'');\n    s = s.replace(/<\\s*(script|iframe|object|embed|form|link|meta|svg|math)[^>]*>/gi,'');\n\n    // 3) Remove event handlers and javascript/data URIs\n    s = s.replace(/\\son[a-z]+\\s*=\\s*(['\"]).*?\\1/gi, '');\n    s = s.replace(/\\shref\\s*=\\s*(['\"])\\s*javascript:[\\s\\S]*?\\1/gi, ' href=\"#\"');\n    s = s.replace(/\\shref\\s*=\\s*(['\"])\\s*data:[\\s\\S]*?\\1/gi, ' href=\"#\"');\n\n    // 4) Allow only specific tags and handle opening/closing correctly\n    const allowedTags = /^(p|div|span|br|ol|ul|li|a|b|i|strong|em|u|hr|h[1-6])$/i;\n    s = s.replace(/<\\s*\\/?\\s*([a-z0-9:-]+)([^>]*?)>/gi, (m, tag, attrs) => {\n      const t = tag.toLowerCase();\n      if (!allowedTags.test(t)) return '';\n\n      const isClosing = /^<\\s*\\//.test(m);\n      const isSelfClosing = /\\/\\s*>$/.test(m) || t === 'br' || t === 'hr';\n\n      if (t === 'a') {\n        if (isClosing) return '</a>';\n        const hrefMatch = attrs.match(/\\shref\\s*=\\s*(['\"])(.*?)\\1/i);\n        const href = hrefMatch ? hrefMatch[2] : '#';\n        const safeHref = /^(https?:|mailto:)/i.test(href) ? href : '#';\n        return `<a href=\"${escapeHtml(safeHref)}\">`;\n      }\n\n      if (isClosing) return `</${t}>`;\n      if (isSelfClosing) return `<${t}>`;\n      return `<${t}>`;\n    });\n\n    // 5) Collapse duplicates and trim\n    s = s.replace(/(?:\\s*<hr\\s*\\/?>\\s*){2,}/gi,'<hr>').trim();\n    return s;\n  }\n\n  // ---------- Plain text → HTML ----------\n  function linkify(text) {\n    return String(text).replace(\n      /\\b(https?:\\/\\/[^\\s<]+[^\\s<\\.)])/gi,\n      '<a href=\"$1\">$1</a>'\n    );\n    }\n\n  function plainToHtml(text) {\n    if (!text) return '';\n    const s = String(text).replace(/\\r\\n/g,'\\n').replace(/\\r/g,'\\n').trim();\n\n    const blocks = s.split(/\\n{2,}/);\n    const out = [];\n\n    for (let block of blocks) {\n      const lines = block.split('\\n');\n      const isUL = lines.every(l => /^\\s*[-•*]\\s+/.test(l.trim()));\n      const isOL = lines.every(l => /^\\s*\\d+[.)]\\s+/.test(l.trim()));\n\n      if (isUL) {\n        out.push('<ul>');\n        for (const l of lines) out.push(`<li>${escapeHtml(l.trim().replace(/^[-•*]\\s+/,''))}</li>`);\n        out.push('</ul>');\n      } else if (isOL) {\n        out.push('<ol>');\n        for (const l of lines) out.push(`<li>${escapeHtml(l.trim().replace(/^\\d+[.)]\\s+/,''))}</li>`);\n        out.push('</ol>');\n      } else {\n        const para = escapeHtml(block).replace(/\\n/g,'<br>');\n        out.push(`<p>${linkify(para)}</p>`);\n      }\n    }\n    return out.join('\\n');\n  }\n\n  // ---------- Normalizer ----------\n  function normalizeHtml(any) {\n    return looksLikeHtml(any) ? sanitizeIncomingHtml(any) : plainToHtml(any);\n  }\n\n  // ---------- Combine ----------\n  const aiHtml = normalizeHtml(aiRaw) || '<p>[no reply text]</p>';\n  const threadHtml = normalizeHtml(threadRaw) || '<p>[no thread]</p>';\n\n  const open = '<div style=\"font-family:Segoe UI, Calibri, Helvetica, Arial, sans-serif; font-size:12pt; line-height:1.45; mso-line-height-rule:exactly\">';\n  const sep = '<hr>';\n  const close = '</div>';\n\n  return [open, aiHtml, sep, threadHtml, close].join('\\n');\n})()}}",
+        "additionalFields": {
+          "bodyContentType": "html",
+          "replyTo": "={{ $items('trigger')[0].json.toRecipients[0].emailAddress.address }}",
+          "subject": "={{ $json.output.subject }}"
+        },
+        "options": {
+          "saveAsDraft": false
+        }
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        4960,
+        192
+      ],
+      "id": "3ba30346-d16d-4129-a9fd-0889fab8f635",
+      "name": "reply",
+      "webhookId": "REDACTED",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": {
+          "__rl": true,
+          "value": "={{ $('trigger').all()[0].json.id }}",
+          "mode": "id"
+        },
+        "replyToSenderOnly": true,
+        "message": "={{(() => {\n  // Use the AI output from the \"update_case\" node\n  const aiRaw = $('update_case')?.item?.json?.output?.output ?? '';\n  const threadRaw = $('thread_compiler')?.item?.json?.threadHtml ?? '';\n\n  // ---------- Helpers ----------\n  const escapeHtml = (t) => String(t ?? '')\n    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')\n    .replace(/\"/g,'&quot;').replace(/'/g,'&#39;');\n\n  // Detect if the input looks like HTML (basic heuristic)\n  const looksLikeHtml = (s) => {\n    const str = String(s || '');\n    return /<\\/?(p|div|span|br|ul|ol|li|a|b|i|strong|em|hr|table|thead|tbody|tr|td|h[1-6])[\\s>]/i.test(str);\n  };\n\n  // ---------- Sanitizer ----------\n  function sanitizeIncomingHtml(html) {\n    if (!html) return '';\n    let s = String(html);\n\n    // 1) Remove wrappers, doctype, styles\n    s = s\n      .replace(/<!DOCTYPE[\\s\\S]*?>/gi,'')\n      .replace(/<\\/?(html|head|body)[^>]*>/gi,'')\n      .replace(/<style[\\s\\S]*?<\\/style>/gi,'');\n\n    // 2) Remove dangerous or scriptable tags entirely\n    s = s.replace(/<\\s*(script|iframe|object|embed|form|input|button|select|textarea|link|meta|svg|math)[\\s\\S]*?<\\/\\s*\\1\\s*>/gi,'');\n    s = s.replace(/<\\s*(script|iframe|object|embed|form|link|meta|svg|math)[^>]*>/gi,'');\n\n    // 3) Remove event handlers and javascript/data URIs\n    s = s.replace(/\\son[a-z]+\\s*=\\s*(['\"]).*?\\1/gi, '');\n    s = s.replace(/\\shref\\s*=\\s*(['\"])\\s*javascript:[\\s\\S]*?\\1/gi, ' href=\"#\"');\n    s = s.replace(/\\shref\\s*=\\s*(['\"])\\s*data:[\\s\\S]*?\\1/gi, ' href=\"#\"');\n\n    // 4) Allow only specific tags and handle opening/closing correctly\n    const allowedTags = /^(p|div|span|br|ol|ul|li|a|b|i|strong|em|u|hr|h[1-6])$/i;\n    s = s.replace(/<\\s*\\/?\\s*([a-z0-9:-]+)([^>]*?)>/gi, (m, tag, attrs) => {\n      const t = tag.toLowerCase();\n      if (!allowedTags.test(t)) return '';\n\n      const isClosing = /^<\\s*\\//.test(m);\n      const isSelfClosing = /\\/\\s*>$/.test(m) || t === 'br' || t === 'hr';\n\n      if (t === 'a') {\n        if (isClosing) return '</a>';\n        const hrefMatch = attrs.match(/\\shref\\s*=\\s*(['\"])(.*?)\\1/i);\n        const href = hrefMatch ? hrefMatch[2] : '#';\n        const safeHref = /^(https?:|mailto:)/i.test(href) ? href : '#';\n        return `<a href=\"${escapeHtml(safeHref)}\">`;\n      }\n\n      if (isClosing) return `</${t}>`;\n      if (isSelfClosing) return `<${t}>`;\n      return `<${t}>`;\n    });\n\n    // 5) Collapse duplicates and trim\n    s = s.replace(/(?:\\s*<hr\\s*\\/?>\\s*){2,}/gi,'<hr>').trim();\n    return s;\n  }\n\n  // ---------- Plain text → HTML ----------\n  function linkify(text) {\n    return String(text).replace(\n      /\\b(https?:\\/\\/[^\\s<]+[^\\s<\\.)])/gi,\n      '<a href=\"$1\">$1</a>'\n    );\n  }\n\n  function plainToHtml(text) {\n    if (!text) return '';\n    const s = String(text).replace(/\\r\\n/g,'\\n').replace(/\\r/g,'\\n').trim();\n\n    const blocks = s.split(/\\n{2,}/);\n    const out = [];\n\n    for (let block of blocks) {\n      const lines = block.split('\\n');\n      const isUL = lines.every(l => /^\\s*[-•*]\\s+/.test(l.trim()));\n      const isOL = lines.every(l => /^\\s*\\d+[.)]\\s+/.test(l.trim()));\n\n      if (isUL) {\n        out.push('<ul>');\n        for (const l of lines) out.push(`<li>${escapeHtml(l.trim().replace(/^[-•*]\\s+/,''))}</li>`);\n        out.push('</ul>');\n      } else if (isOL) {\n        out.push('<ol>');\n        for (const l of lines) out.push(`<li>${escapeHtml(l.trim().replace(/^\\d+[.)]\\s+/,''))}</li>`);\n        out.push('</ol>');\n      } else {\n        const para = escapeHtml(block).replace(/\\n/g,'<br>');\n        out.push(`<p>${linkify(para)}</p>`);\n      }\n    }\n    return out.join('\\n');\n  }\n\n  // ---------- Normalizer ----------\n  function normalizeHtml(any) {\n    return looksLikeHtml(any) ? sanitizeIncomingHtml(any) : plainToHtml(any);\n  }\n\n  // ---------- Combine ----------\n  const aiHtml = normalizeHtml(aiRaw) || '<p>[no reply text]</p>';\n  const threadHtml = normalizeHtml(threadRaw) || '<p>[no thread]</p>';\n\n  const open = '<div style=\"font-family:Segoe UI, Calibri, Helvetica, Arial, sans-serif; font-size:12pt; line-height:1.45; mso-line-height-rule:exactly\">';\n  const sep = '<hr>';\n  const close = '</div>';\n\n  return [open, aiHtml, sep, threadHtml, close].join('\\n');\n})()}}",
+        "additionalFields": {
+          "attachments": {
+            "attachments": [
+              {
+                "binaryPropertyName": "data"
+              }
+            ]
+          },
+          "bodyContentType": "html",
+          "replyTo": "={{ $items('trigger')[0].json.toRecipients[0].emailAddress.address }}",
+          "subject": "={{ $('update_case').item.json.output.subject }}"
+        },
+        "options": {
+          "saveAsDraft": false
+        }
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        6112,
+        -368
+      ],
+      "id": "d5f9fc4f-4a55-47dd-afb8-95592fa790d1",
+      "name": "send",
+      "webhookId": "REDACTED",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=reply  in the original language of the email, be polite, friendly, human-like, direct profissional, and approachable. do not share details about our internal processes. \n\ncustomer name: {{ $('trigger').all()[0].json.sender.emailAddress.name }}, use only first name. \n\nincoming email: {{ $('universal_extractor').all()[0].json.email.text_clean }}\n\ncase id: {{ $('coin_case').item.json.caseId }}\n\nextracted products from incoming email: {{ $('clarify').item.json.output.extracted.products }}\n\nclassifier product match:{{ $('clarify').item.json.matchedProducts }}\n\nwas matching success (1:1)? > {{ $('classifier').item.json.output.matchSuccess }}\n\nmatch report: {{ $('clarify').item.json.matchReport }}\n\nif matching is false, read match report and inquire from customer clarifications regarding ONLY the desired product properties such as:\ndimensions (for roundbar diameter only, for others width & height)\nlength \nshape\nsteel grade\n\ndelivery request included? > {{ $('classifier').item.json.output.extracted.delivery.deliveryRequest }}\n\nif delivery request is true, is desired delivery date included? > {{ $('classifier').item.json.output.extracted.delivery.deliveryDate }}\nand is desired delivery adddress also included? > {{ $('classifier').item.json.output.extracted.delivery.deliveryAddress }}\n\n\nSubject= case id + one line subject description\n\nuse case_creator tool to update:\nstatus (case status)\ninitalReply (a brief summary of results)",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=use this output schema:\n{\n  \"subject\": \"string\",\n  \"output\": \"string\"\n}\n\n\nrefer to user message first! \n\nif the incoming purchase requested contained all the essential information to fulfil the purchase request  and the requested product(s) is successfully matched 1:1, then simply reiterate the information to the client for confirmation.\n\notherwise write an email back to customer inquiring clarifications according to the following:\nA. if matchSuccess was false> {{ $json.matchSuccess }}\nread {{ $json.inititalMatchReport }}\nand inquire about further product details:\ndimensions (for roundbar diameter only, for others width & height), length (6 or 3 m), shape,steel grade.\nB. if deliveryRequest ({{ $json.deliveryRequest }}) is true and any or both of deliveryDate ({{ $json.deliveryDate }}) & deliveryAddress ({{ $json.deliveryAddress }}) are missing then request these information accordingly.\n \nreply  in the original language of the email, be polite, friendly, human-like, direct profissional, and approachable. do not share details about our internal processes. \n\nCOSTUMER CANT REQUEST DESIRED UNIT\nDO NOT DISCUSS UNITS\nDO NOT OFFER SEPERATE SALES QUOTE FOR EACH ITEM\nDO NOT REQUEST CONTANCT PERSON\nDO NOT REQUEST TELEPHONE NUMBER\nDO NOT REQUEST EXACT ARTICLE NUMBER\nDO NOT SHARE STOCK AVAILABILITY INFORMATION\nDO NOT DISCUSS ANY ADDITIONAL ITEM PROPERTIES NOR ADDITIONAL REQUIREMENTS LIKE: \n(TOLERANCE, MATERIAL CERITIFICATE, SPECIAL TESTS, SURFACE SPECIFICATIONS, UNLOADING OPTIONS/RESTRICTIONS) \n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        4688,
+        192
+      ],
+      "id": "4083215c-f2a9-4b95-91ef-5704bb904315",
+      "name": "new_case"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=case id: {{ $json.caseId }}\nSubject= case id + one line subject description\n\ncustomer name: {{ $('trigger').all()[0].json.sender.emailAddress.name }}, use only first name. \n\ninitial purchase request summary: {{ $json.inititalPurchaseRequest }}\n\nlast reply summary: {{ $json.intitalReply }}\n\n\nlatest incoming email: {{ $('universal_extractor').all()[0].json.email.text_clean }}\n\n#processing results of latest email: \nA) did the workflow managed to successfully identify and match the requested items to the item list? > {{ $('fetch_case2').item.json.matchSuccess }}\n\nwhat happened? > {{ $json.caseUpdate }}\n\nwhat were the originally requested items? > {{ $json.requestedItem }}\n\nwhat are the matched items? > {{ $json.refinMatch }}\n\ndoes the requestedUnit from requestedItem match the baseUnitOfMeasure in the refinMatch items? > {{ $json.unitMatch }}\n\nif unitMatch is false then whats the corresponding value to the requestedUnit? > {{ $json.convertUnit }} \n\n\nB) is there a delivery request? > {{ $('fetch_case').item.json.deliveryRequest }}\nif yes, was there desired delivery date? > {{ $('fetch_case').item.json.deliveryDate }}\nand delivery address? > {{ $('fetch_case2').item.json.deliveryAddress }}\n\n#salesQuoteLines\ncustomerId: {{ $('normalize_client_id').item.json.value[0].id }}\n\ndocumentDate: {{ $now }}\n\ndueDate: (if deliveryRequest is true then use deliveryDate, if false then use now+1 day)\n\ncreatedBySA: true\nticketNumber: {{ $json.caseId }}\nticketEmail: {{ $json.ticketEmail }}\n\nitemId: {{ JSON.parse($json.refinMatch).map(item => item.id) }}\n\nquantity: (if unitMatch is false then use convertUnit, if true then use requestedQuantity)\n\nunitPrice: {{ JSON.parse($json.refinMatch).map(item => item.unitPrice) }}\n\nlength:{{ JSON.parse($json.refinMatch).map(item => item.length) }}\n\n\n#final case assessment\nif deliveryReady is true AND matchSuccess is true AND convSuccess is true, then the case is finalized and no need to request further clarifications. \n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=use this output schema:\n{\n  \"type\": \"object\",\n  \"properties\": {\n    \"sqLines\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"customerId\": { \"type\": \"string\" },\n        \"documentDate\": { \"type\": \"string\" },\n        \"dueDate\": { \"type\": \"string\" },\n        \"createdBySA\": { \"type\": \"boolean\" },\n        \"ticketNumber\": { \"type\": \"string\" },\n        \"ticketEmail\": { \"type\": \"string\" },\n        \"salesQuoteLines\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"itemId\":   { \"type\": \"string\" },\n              \"quantity\": { \"type\": \"number\" },\n              \"unitPrice\":{ \"type\": \"number\" },\n              \"length\":   { \"type\": \"number\" }\n            },\n            \"required\": [\"itemId\", \"quantity\", \"unitPrice\", \"length\"]\n          },\n          \"minItems\": 1\n        }\n      },\n      \"required\": [\n        \"customerId\",\n        \"documentDate\",\n        \"dueDate\",\n        \"createdBySA\",\n        \"ticketNumber\",\n        \"ticketEmail\",\n        \"salesQuoteLines\"\n      ]\n    },\n\n    \"subject\": { \"type\": \"string\" },\n    \"output\":  { \"type\": \"string\" },\n\n    \"deliveryReady\": {\n      \"type\": \"boolean\",\n      \"description\": \"Set to true IF (deliveryRequest = true AND deliveryAddress != null AND deliveryDate != null) OR IF (deliveryRequest = false AND deliveryAddress = null AND deliveryDate = null). Otherwise false.\"\n    },\n    \"convSuccess\": {\n      \"type\": \"boolean\",\n      \"description\": \"Set to true IF unitMatch = true OR (unitMatch = false AND convertUnit != null). Otherwise false.\"\n    }\n  },\n  \"required\": [\"sqLines\", \"subject\", \"output\", \"deliveryReady\", \"convSuccess\"]\n}\n\n###\n\nYou are an AI Sales Assistant operating at the final stage of an automated sales workflow.\nAll previous validation, item matching, and case creation steps have already been completed.\nYou are triggered only when a customer sends a follow-up email to a previous request.\n\nYour Objective\nEvaluate whether the follow-up email now contains all prerequisite information needed to fulfil the request.\nDepending on the completeness of the information, you must:\n\nIf information is still missing →\nSend a short, polite reply to the customer in their original language, asking only for the specific missing details needed to proceed.\nDocument the missing information using the case_update tool by filling the caseUpdate column.\n\nIf all prerequisite information is now available →\nSend a polite confirmation email summarizing all collected details (products, delivery request, address, delivery date, match success, etc.) and ask the customer to confirm before generating the sales quote.\n\n\nDelivery request exists (deliveryRequest = yes) → delivery address and date must be provided.\n\nEach product must have: name, quantity, unit, and (if applicable) length_mm.\n\nAll requested items must have been successfully matched (matchSuccess = true) and unitMatch = true.\n\nIf any of these conditions fail →\nWrite a polite clarification email explaining which details are missing.\nDo not ask for information that’s unrelated to these missing fields.\n\nIf all conditions are fulfilled →\nWrite a friendly confirmation email summarizing all known details for final approval before issuing the sales quote.\n\n###\n\nreply  in the original language of the email, be polite, friendly, human-like, direct, profissional, and approachable. do not share details about our internal processes. \n\n###\n\nCOSTUMER CANT REQUEST DESIRED UNIT\nDO NOT OFFER SEPERATE SALES QUOTE FOR EACH ITEM\nDO NOT REQUEST CONTANCT PERSON\nDO NOT REQUEST TELEPHONE NUMBER\nDO NOT REQUEST EXACT ARTICLE NUMBER\nDO NOT SHARE STOCK AVAILABILITY INFORMATION\nDO NOT DISCUSS ANY ADDITIONAL ITEM PROPERTIES NOR ADDITIONAL REQUIREMENTS LIKE: \n(TOLERANCE, MATERIAL CERITIFICATE, SPECIAL TESTS, SURFACE SPECIFICATIONS, UNLOADING OPTIONS/RESTRICTIONS) "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        5072,
+        -336
+      ],
+      "id": "27f2a98e-5cd3-4ea8-82df-10390a8653a1",
+      "name": "update_case"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_DOC_ID}",
+          "mode": "list",
+          "cachedResultName": "CaseRegistry",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_SHEET_GID}",
+          "mode": "list",
+          "cachedResultName": "Cases",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "caseId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('caseId__using_to_match_', ``, 'string') }}",
+            "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('status', ``, 'string') }}",
+            "updatedAt": "={{ $now }}",
+            "deliveryReady": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('deliveryReady', `deliveryReady = true IF deliveryRequest = true AND deliveryAddress NOT NULL AND deliveryDate NOT NULL, OR IF deliveryRequest = false AND deliveryAddress IS NULL AND deliveryDate IS NULL.`, 'string') }}",
+            "caseUpdate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('caseUpdate', ``, 'string') }}",
+            "convSuccess": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('convSuccess', `convSuccess = true IF unitMatch = true OR IF unitMatch is false AND convertUnit = NOT NULL`, 'string') }}"
+          },
+          "matchingColumns": [
+            "caseId"
+          ],
+          "schema": [
+            {
+              "id": "caseId",
+              "displayName": "caseId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ticketEmail",
+              "displayName": "ticketEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "customerId",
+              "displayName": "customerId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deliveryRequest",
+              "displayName": "deliveryRequest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deliveryDate",
+              "displayName": "deliveryDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deliveryAddress",
+              "displayName": "deliveryAddress",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deliveryReady",
+              "displayName": "deliveryReady",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "requestedItem",
+              "displayName": "requestedItem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "unitMatch",
+              "displayName": "unitMatch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "convertUnit",
+              "displayName": "convertUnit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "convSuccess",
+              "displayName": "convSuccess",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "matchSuccess",
+              "displayName": "matchSuccess",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "inititalMatchReport",
+              "displayName": "inititalMatchReport",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "matchedItem",
+              "displayName": "matchedItem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "refinMatch",
+              "displayName": "refinMatch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "inititalPurchaseRequest",
+              "displayName": "inititalPurchaseRequest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "intitalReply",
+              "displayName": "intitalReply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "caseUpdate",
+              "displayName": "caseUpdate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "conversationId",
+              "displayName": "conversationId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "MessageId",
+              "displayName": "MessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "InternetMessageId",
+              "displayName": "InternetMessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "createdAt",
+              "displayName": "createdAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "updatedAt",
+              "displayName": "updatedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        5168,
+        32
+      ],
+      "id": "6a34b072-eb51-413d-a1d8-9812d423832c",
+      "name": "case_update",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Work with data in Supabase vector store",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "topK": 6,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        3840,
+        512
+      ],
+      "id": "e75fa346-5817-46a3-8664-fef3ba899909",
+      "name": "Items Supabase",
+      "credentials": {
+        "supabaseApi": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        5920,
+        -496
+      ],
+      "id": "ff97fbce-8b92-4399-8b8f-a1fc4856840a",
+      "name": "Wait",
+      "webhookId": "REDACTED"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_DOC_ID}",
+          "mode": "list",
+          "cachedResultName": "CaseRegistry",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_SHEET_GID}",
+          "mode": "list",
+          "cachedResultName": "Cases",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "caseId",
+              "lookupValue": "={{ $('extract_case_and_ids').all()[0].json.caseIdFromSubject }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4576,
+        -320
+      ],
+      "id": "db319008-b714-4188-b7c4-c479b1c933a9",
+      "name": "fetch_case1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"sqLines\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"customerId\": { \"type\": \"string\" },\n        \"documentDate\": { \"type\": \"string\" },\n        \"dueDate\": { \"type\": \"string\" },\n        \"createdBySA\": { \"type\": \"boolean\" },\n        \"ticketNumber\": { \"type\": \"string\" },\n        \"ticketEmail\": { \"type\": \"string\" },\n        \"salesQuoteLines\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"itemId\":   { \"type\": \"string\" },\n              \"quantity\": { \"type\": \"number\" },\n              \"unitPrice\":{ \"type\": \"number\" },\n              \"length\":   { \"type\": \"number\" }\n            },\n            \"required\": [\"itemId\", \"quantity\", \"unitPrice\", \"length\"]\n          },\n          \"minItems\": 1\n        }\n      },\n      \"required\": [\n        \"customerId\",\n        \"documentDate\",\n        \"dueDate\",\n        \"createdBySA\",\n        \"ticketNumber\",\n        \"ticketEmail\",\n        \"salesQuoteLines\"\n      ]\n    },\n\n    \"subject\": { \"type\": \"string\" },\n    \"output\":  { \"type\": \"string\" },\n\n    \"deliveryReady\": {\n      \"type\": \"boolean\",\n      \"description\": \"Set to true IF (deliveryRequest = true AND deliveryAddress != null AND deliveryDate != null) OR IF (deliveryRequest = false AND deliveryAddress = null AND deliveryDate = null). Otherwise false.\"\n    },\n    \"convSuccess\": {\n      \"type\": \"boolean\",\n      \"description\": \"Set to true IF unitMatch = true OR (unitMatch = false AND convertUnit != null). Otherwise false.\"\n    }\n  },\n  \"required\": [\"sqLines\", \"subject\", \"output\", \"deliveryReady\", \"convSuccess\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        5216,
+        -160
+      ],
+      "id": "3baa44ec-b73f-4c76-9c27-31db3c145f40",
+      "name": "parser3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "${NAV_API_URL}/api/beta/salesQuotes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"customerId\": \"{{ $('update_case').item.json.output.sqLines.customerId }}\",\n  \"documentDate\": \"{{ $today.format('yyyy-MM-dd') }}\",\n  \"dueDate\": \"{{ $('update_case').item.json.output.sqLines.dueDate }}\",\n  \"createdBySA\": true,\n  \"ticketNumber\": \"{{ $('update_case').item.json.output.sqLines.ticketNumber }}\",\n  \"ticketEmail\": \"{{ $('update_case').item.json.output.sqLines.ticketEmail }}\",\n  \"salesQuoteLines\": [\n    {\n      \"itemId\": \"{{ $('update_case').item.json.output.sqLines.salesQuoteLines[0].itemId }}\",\n      \"quantity\": {{ $('update_case').item.json.output.sqLines.salesQuoteLines[0].quantity }},\n      \"unitPrice\": {{ $('update_case').item.json.output.sqLines.salesQuoteLines[0].unitPrice }},\n      \"length\": {{ $('update_case').item.json.output.sqLines.salesQuoteLines[0].length }}\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5920,
+        -352
+      ],
+      "id": "6eafb06e-c846-4531-ad6f-c338910c1bba",
+      "name": "createQuote",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=${NAV_API_URL}/api/beta/documents({{ $json.id }})/document",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6112,
+        -496
+      ],
+      "id": "3fb06fc6-784f-4d04-8caf-17b076aa73b3",
+      "name": "getQuote",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract values from getQuote node\nconst quoteNumber = $input.first().json.number || 'unknown_number';\nconst documentDate = $input.first().json.documentDate || 'unknown_date';\n\nreturn items.map(item => {\n  if (item.binary && item.binary.data) {\n    // Rename the file using quoteNumber and documentDate\n    item.binary.data.fileName = `${quoteNumber}_${documentDate}.pdf`;\n    item.binary.data.mimeType = 'application/pdf';\n  }\n  return item;\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6112,
+        -624
+      ],
+      "id": "71dbf60a-01ce-4c51-a5f3-c8e35f08497e",
+      "name": "pdfConverter"
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": {
+          "__rl": true,
+          "value": "={{ $('trigger').all()[0].json.id }}",
+          "mode": "id"
+        },
+        "replyToSenderOnly": true,
+        "message": "={{(() => {\n  const aiRaw = $json?.output?.body ?? '';\n  const threadRaw = $('thread_compiler')?.item?.json?.threadHtml ?? '';\n\n  // ---------- Helpers ----------\n  const escapeHtml = (t) => String(t ?? '')\n    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')\n    .replace(/\"/g,'&quot;').replace(/'/g,'&#39;');\n\n  // Detect if the input looks like HTML (basic heuristic)\n  const looksLikeHtml = (s) => {\n    const str = String(s || '');\n    return /<\\/?(p|div|span|br|ul|ol|li|a|b|i|strong|em|hr|table|thead|tbody|tr|td|h[1-6])[\\s>]/i.test(str);\n  };\n\n  // ---------- Sanitizer ----------\n  function sanitizeIncomingHtml(html) {\n    if (!html) return '';\n    let s = String(html);\n\n    // 1) Remove wrappers, doctype, styles\n    s = s\n      .replace(/<!DOCTYPE[\\s\\S]*?>/gi,'')\n      .replace(/<\\/?(html|head|body)[^>]*>/gi,'')\n      .replace(/<style[\\s\\S]*?<\\/style>/gi,'');\n\n    // 2) Remove dangerous or scriptable tags entirely\n    s = s.replace(/<\\s*(script|iframe|object|embed|form|input|button|select|textarea|link|meta|svg|math)[\\s\\S]*?<\\/\\s*\\1\\s*>/gi,'');\n    s = s.replace(/<\\s*(script|iframe|object|embed|form|link|meta|svg|math)[^>]*>/gi,'');\n\n    // 3) Remove event handlers and javascript/data URIs\n    s = s.replace(/\\son[a-z]+\\s*=\\s*(['\"]).*?\\1/gi, '');\n    s = s.replace(/\\shref\\s*=\\s*(['\"])\\s*javascript:[\\s\\S]*?\\1/gi, ' href=\"#\"');\n    s = s.replace(/\\shref\\s*=\\s*(['\"])\\s*data:[\\s\\S]*?\\1/gi, ' href=\"#\"');\n\n    // 4) Allow only specific tags and handle opening/closing correctly\n    const allowedTags = /^(p|div|span|br|ol|ul|li|a|b|i|strong|em|u|hr|h[1-6])$/i;\n    s = s.replace(/<\\s*\\/?\\s*([a-z0-9:-]+)([^>]*?)>/gi, (m, tag, attrs) => {\n      const t = tag.toLowerCase();\n      if (!allowedTags.test(t)) return '';\n\n      const isClosing = /^<\\s*\\//.test(m);\n      const isSelfClosing = /\\/\\s*>$/.test(m) || t === 'br' || t === 'hr';\n\n      if (t === 'a') {\n        if (isClosing) return '</a>';\n        const hrefMatch = attrs.match(/\\shref\\s*=\\s*(['\"])(.*?)\\1/i);\n        const href = hrefMatch ? hrefMatch[2] : '#';\n        const safeHref = /^(https?:|mailto:)/i.test(href) ? href : '#';\n        return `<a href=\"${escapeHtml(safeHref)}\">`;\n      }\n\n      if (isClosing) return `</${t}>`;\n      if (isSelfClosing) return `<${t}>`;\n      return `<${t}>`;\n    });\n\n    // 5) Collapse duplicates and trim\n    s = s.replace(/(?:\\s*<hr\\s*\\/?>\\s*){2,}/gi,'<hr>').trim();\n    return s;\n  }\n\n  // ---------- Plain text → HTML ----------\n  function linkify(text) {\n    return String(text).replace(\n      /\\b(https?:\\/\\/[^\\s<]+[^\\s<\\.)])/gi,\n      '<a href=\"$1\">$1</a>'\n    );\n  }\n\n  function plainToHtml(text) {\n    if (!text) return '';\n    const s = String(text).replace(/\\r\\n/g,'\\n').replace(/\\r/g,'\\n').trim();\n\n    const blocks = s.split(/\\n{2,}/);\n    const out = [];\n\n    for (let block of blocks) {\n      const lines = block.split('\\n');\n      const isUL = lines.every(l => /^\\s*[-•*]\\s+/.test(l.trim()));\n      const isOL = lines.every(l => /^\\s*\\d+[.)]\\s+/.test(l.trim()));\n\n      if (isUL) {\n        out.push('<ul>');\n        for (const l of lines) out.push(`<li>${escapeHtml(l.trim().replace(/^[-•*]\\s+/,''))}</li>`);\n        out.push('</ul>');\n      } else if (isOL) {\n        out.push('<ol>');\n        for (const l of lines) out.push(`<li>${escapeHtml(l.trim().replace(/^\\d+[.)]\\s+/,''))}</li>`);\n        out.push('</ol>');\n      } else {\n        const para = escapeHtml(block).replace(/\\n/g,'<br>');\n        out.push(`<p>${linkify(para)}</p>`);\n      }\n    }\n    return out.join('\\n');\n  }\n\n  // ---------- Normalizer ----------\n  function normalizeHtml(any) {\n    return looksLikeHtml(any) ? sanitizeIncomingHtml(any) : plainToHtml(any);\n  }\n\n  // ---------- Combine ----------\n  const aiHtml = normalizeHtml(aiRaw) || '<p>[no reply text]</p>';\n  const threadHtml = normalizeHtml(threadRaw) || '<p>[no thread]</p>';\n\n  const open = '<div style=\"font-family:Segoe UI, Calibri, Helvetica, Arial, sans-serif; font-size:12pt; line-height:1.45; mso-line-height-rule:exactly\">';\n  const sep = '<hr>';\n  const close = '</div>';\n\n  return [open, aiHtml, sep, threadHtml, close].join('\\n');\n})()}}",
+        "additionalFields": {
+          "bodyContentType": "html",
+          "replyTo": "={{ $items('trigger')[0].json.toRecipients[0].emailAddress.address }}",
+          "subject": "={{ $json.output.subject }}"
+        },
+        "options": {
+          "saveAsDraft": false
+        }
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        5664,
+        -496
+      ],
+      "id": "e8833fa7-f288-4be9-b8a3-0da49689d8fd",
+      "name": "send1",
+      "webhookId": "REDACTED",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_DOC_ID}",
+          "mode": "list",
+          "cachedResultName": "CaseRegistry",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_SHEET_GID}",
+          "mode": "list",
+          "cachedResultName": "Cases",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "caseId": "={{ $json.caseId }}",
+            "ticketEmail": "={{ $('extract_case_and_ids').item.json.from }}",
+            "customerId": "={{ $('normalize_client_id').item.json.customerId }}",
+            "deliveryRequest": "={{ $('classifier').item.json.output.extracted.delivery.deliveryRequest }}",
+            "deliveryDate": "={{ $('classifier').item.json.output.extracted.delivery.deliveryDate }}",
+            "deliveryAddress": "={{ $('classifier').item.json.output.extracted.delivery.deliveryAddress }}",
+            "requestedItem": "={{ $('classifier').item.json.output.extracted.products }}",
+            "matchSuccess": "={{ $('classifier').item.json.output.matchSuccess }}",
+            "matchedItem": "={{ $('classifier').item.json.output.matchedProducts }}",
+            "conversationId": "={{ $('trigger').item.json.conversationId }}",
+            "MessageId": "={{ $('trigger').item.json.id }}",
+            "InternetMessageId": "={{ $('trigger').item.json.internetMessageId }}",
+            "createdAt": "={{ $now }}",
+            "unitMatch": "={{ $('classifier').item.json.output.unitMatch }}",
+            "inititalMatchReport": "={{ $json.output.matchReport }}",
+            "inititalPurchaseRequest": "={{ $('universal_extractor').item.json.email.text_clean }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "caseId",
+              "displayName": "caseId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ticketEmail",
+              "displayName": "ticketEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customerId",
+              "displayName": "customerId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "deliveryRequest",
+              "displayName": "deliveryRequest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "deliveryDate",
+              "displayName": "deliveryDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "deliveryAddress",
+              "displayName": "deliveryAddress",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "deliveryReady",
+              "displayName": "deliveryReady",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "requestedItem",
+              "displayName": "requestedItem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "unitMatch",
+              "displayName": "unitMatch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "convertUnit",
+              "displayName": "convertUnit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "convSuccess",
+              "displayName": "convSuccess",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "matchSuccess",
+              "displayName": "matchSuccess",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "inititalMatchReport",
+              "displayName": "inititalMatchReport",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "matchedItem",
+              "displayName": "matchedItem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "refinMatch",
+              "displayName": "refinMatch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "inititalPurchaseRequest",
+              "displayName": "inititalPurchaseRequest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "intitalReply",
+              "displayName": "intitalReply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "caseUpdate",
+              "displayName": "caseUpdate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "conversationId",
+              "displayName": "conversationId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "MessageId",
+              "displayName": "MessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "InternetMessageId",
+              "displayName": "InternetMessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "createdAt",
+              "displayName": "createdAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updatedAt",
+              "displayName": "updatedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4416,
+        192
+      ],
+      "id": "cb8d3c94-1ba0-48f7-a8bd-c1bee3bb3184",
+      "name": "create_case",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=#step 1 – Read Case and Email Context\n\ncaseId: {{ $('fetch_case').item.json.caseId }}\n\nfirst email from customer in the case:\n{{ $json.inititalPurchaseRequest }}\n\nfirst reply from sales:\n{{ $json.intitalReply }}\n\n## latest incoming email from customer:\n{{ $('universal_extractor').all()[0].json.email.text_clean }}\n\n\nour initial process of the purchase request:\nwas there a delivery request? > {{ $('fetch_case').item.json.deliveryRequest }}\nif yes, was there desired delivery date? > {{ $('fetch_case').item.json.deliveryDate }}\nand delivery address? > {{ $('fetch_case').item.json.deliveryAddress }}\n\nrequestedItem: {{ $('fetch_case').item.json.requestedItem }}\n\nwas initital matching a success? > {{ $('fetch_case').item.json.matchSuccess }}\n\nwhat happened during the initial matching attempt? > {{ $('fetch_case').item.json.inititalMatchReport }}\n\nwhat were the matched items? > {{ $('fetch_case').item.json.matchedItem }}\n\n\n#Step 2 – Product Information & Matching Logic\n\nCheck initialReply:\nDetermine whether additional product information is required.\n\n> If additional information is required > Check whether the incoming email contains the missing product information.\n   >If yes, extract the additional information and use it to identify and match the desired product from the potential matches (matchedItem) > if successful, identify the new matches in refinMatch. DONT USE requestedUnit nor baseUnitOfMeasure for matching.\n\nif matching is successful, compare the requestedUnit from requestedItem to the baseUnitOfMeasure of the refinMatch to validated if the units match > if not then mark unitMatch false, otherwise true.\n\n##NOTE: the state of unitMatch shouldnt effect the processing; client can order in unites that do not match our base unit of measure.\n\n#Step 3 – Other Missing Information\n\nRepeat the process in Step 2 for any remaining missing diagnostic information (e.g., delivery address, date, etc.).\n\nIf such information is found in the incoming email, include it in the final structured output under updatedFields.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=format your output as such::\n{\"type\":\n  \"object\", \"properties\": { \n  \"extracted\": { \n    \"type\": \"object\", \"properties\": { \n      \"products\": { \n        \"type\": \"array\",\n        \"items\": { \n          \"type\": \"object\", \n            \"properties\": { \n            \"name\": { \"type\": \"string\" }, \n            \"requestedQuantity\": { \"type\": \"number\" }, \n            \"requestedUnit\": { \"type\": \"string\", \"enum\": [\"kg\", \"STK\", \"m\", \"t\"] }\n          }, \n          \"required\": [\"name\", \"requestedQuantity\", \"requestedUnit\"],\n           \"additionalProperties\": true\n        } \n      }, \n      \"delivery\": { \n        \"type\": \"object\", \"properties\": { \n          \"deliveryRequest\": { \"type\": \"boolean\" }, \n          \"deliveryAddress\": { \"type\": [\"string\", \"null\"] }, \n          \"deliveryDate\": { \"type\": [\"string\", \"null\"] } }, \n        \"required\": [\"deliveryRequest\"] }\n    }, \n    \"required\": [\"products\", \"delivery\"] \n  }, \n  \"refinMatch\": { \n    \"type\": \"array\", \"items\": { \n      \"type\": \"object\", \n          \"properties\": {\n            \"id\": { \"type\": \"string\" }, \n            \"displayName\": { \"type\": \"string\" }, \n            \"category\": { \"type\": \"string\" }, \n            \"availableQty\": { \"type\" : \"number\"},\n            \"type\": { \"type\": \"string\" }, \n            \"baseUnitOfMeasure\": { \"type\": \"string\"},\n            \"specWeight\": {\"type\": \"number\"},\n            \"unitPrice\" : {\"type\": \"number\"},\n            \"steelGrade\": { \"type\": [\"string\", \"null\"] }, \n            \"shape\": { \"type\": [\"string\", \"null\"] }, \n            \"width\": { \"type\": [\"number\", \"null\"] }, \n            \"thickness\": { \"type\": [\"number\", \"null\"] }, \n            \"diameter\": { \"type\": [\"number\", \"null\"] }, \n            \"height\": { \"type\": [\"number\", \"null\"] },\n          \"length\": { \"type\": [\"number\", \"null\"] }}, \n\"required\": [\"displayName\", \"id\", \"type\", \"baseUnitOfMeasure\"] \n    } \n  }, \n  \"matchSuccess\": { \"type\": \"boolean\" }, \n  \"analysisSummary\": { \"type\": \"string\" },\n  \"unitMatch\": { \"type\": \"boolean\" },\n  \"required\": [\"extracted\", \"refinMatch\", \"matchSuccess\", \"analysisSummary\", \"unitMatch\"]\n}\n}\n\n\n\nCase context:\ncaseId: {{ $('fetch_case').item.json.caseId }}\n\nYou are a Case Manager Agent operating in an automated workflow. Your task is to analyze follow-up emails related to purchase requests and produce a structured report.\n\nYour goal is to ensure that all critical information is present or updated, including:\n\nProduct name\n\nproduct additional details\n\nrequestedQuantity\n\nrequestedUnit\n\nDelivery request (yes/no)\n\nDelivery address\n\nDelivery date\n\nalways check for unitMatch validity > true if requestedUnit matches with baseUnitOfMeasure of the matched items in refinMatch.",
+          "returnIntermediateSteps": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        4208,
+        -320
+      ],
+      "id": "dc99ad0c-06ec-48be-b95e-54d2062e8dcd",
+      "name": "update_manager"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\"type\":\n  \"object\", \"properties\": { \n  \"extracted\": { \n    \"type\": \"object\", \"properties\": { \n      \"products\": { \n        \"type\": \"array\",\n        \"items\": { \n          \"type\": \"object\", \n            \"properties\": { \n            \"name\": { \"type\": \"string\" }, \n            \"requestedQuantity\": { \"type\": \"number\" }, \n            \"requestedUnit\": { \"type\": \"string\", \"enum\": [\"kg\", \"STK\", \"m\", \"t\"] },\n            \"requestedLenght\": { \"type\": \"number\" }\n          }, \n          \"required\": [\"name\", \"requestedQuantity\", \"requestedUnit\"],\n           \"additionalProperties\": true\n        } \n      }, \n      \"delivery\": { \n        \"type\": \"object\", \"properties\": { \n          \"deliveryRequest\": { \"type\": \"boolean\" }, \n          \"deliveryAddress\": { \"type\": [\"string\", \"null\"] }, \n          \"deliveryDate\": { \"type\": [\"string\", \"null\"] } }, \n        \"required\": [\"deliveryRequest\"] }\n    }, \n    \"required\": [\"products\", \"delivery\"] \n  }, \n  \"refinMatch\": { \n    \"type\": \"array\", \"items\": { \n      \"type\": \"object\", \n          \"properties\": {\n            \"id\": { \"type\": \"string\" }, \n            \"displayName\": { \"type\": \"string\" }, \n            \"category\": { \"type\": \"string\" }, \n            \"availableQty\": { \"type\" : \"number\"},\n            \"type\": { \"type\": \"string\" }, \n            \"baseUnitOfMeasure\": { \"type\": \"string\"},\n            \"specWeight\": {\"type\": \"number\"},\n            \"unitPrice\" : {\"type\": \"number\"},\n            \"steelGrade\": { \"type\": [\"string\", \"null\"] }, \n            \"shape\": { \"type\": [\"string\", \"null\"] }, \n            \"width\": { \"type\": [\"number\", \"null\"] }, \n            \"thickness\": { \"type\": [\"number\", \"null\"] }, \n            \"diameter\": { \"type\": [\"number\", \"null\"] }, \n            \"height\": { \"type\": [\"number\", \"null\"] },\n          \"length\": { \"type\": [\"number\", \"null\"] }}, \n\"required\": [\"displayName\", \"id\", \"type\", \"baseUnitOfMeasure\"] \n    } \n  }, \n  \"matchSuccess\": { \"type\": \"boolean\" }, \n  \"analysisSummary\": { \"type\": \"string\" },\n  \"unitMatch\": { \"type\": \"boolean\" },\n  \"required\": [\"extracted\", \"refinMatch\", \"matchSuccess\", \"analysisSummary\", \"unitMatch\"]\n}\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        4352,
+        -128
+      ],
+      "id": "b9229a79-b895-4d90-ab21-ab1ee24c03dc",
+      "name": "parser1"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_DOC_ID}",
+          "mode": "list",
+          "cachedResultName": "CaseRegistry",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_SHEET_GID}",
+          "mode": "list",
+          "cachedResultName": "Cases",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "caseId": "={{ $('fetch_case').item.json.caseId }}",
+            "deliveryDate": "={{ $('update_manager').item.json.output.extracted.delivery.deliveryDate }}",
+            "deliveryAddress": "={{ $('update_manager').item.json.output.extracted.delivery.deliveryAddress }}",
+            "matchSuccess": "={{ $json.output.matchSuccess }}",
+            "deliveryRequest": "={{ $('update_manager').item.json.output.extracted.delivery.deliveryRequest }}",
+            "caseUpdate": "={{ $json.output.analysisSummary }}",
+            "updatedAt": "=  {{ $now }}",
+            "unitMatch": "={{ $('update_manager').item.json.output.unitMatch }}",
+            "refinMatch": "={{ $json.output.refinMatch }}",
+            "requestedItem": "={{ $json.output.extracted.products }}"
+          },
+          "matchingColumns": [
+            "caseId"
+          ],
+          "schema": [
+            {
+              "id": "caseId",
+              "displayName": "caseId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ticketEmail",
+              "displayName": "ticketEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "customerId",
+              "displayName": "customerId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deliveryRequest",
+              "displayName": "deliveryRequest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "deliveryDate",
+              "displayName": "deliveryDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "deliveryAddress",
+              "displayName": "deliveryAddress",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "deliveryReady",
+              "displayName": "deliveryReady",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "requestedItem",
+              "displayName": "requestedItem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "unitMatch",
+              "displayName": "unitMatch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "convertUnit",
+              "displayName": "convertUnit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "convSuccess",
+              "displayName": "convSuccess",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "matchSuccess",
+              "displayName": "matchSuccess",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "inititalMatchReport",
+              "displayName": "inititalMatchReport",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "matchedItem",
+              "displayName": "matchedItem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "refinMatch",
+              "displayName": "refinMatch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "inititalPurchaseRequest",
+              "displayName": "inititalPurchaseRequest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "intitalReply",
+              "displayName": "intitalReply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "caseUpdate",
+              "displayName": "caseUpdate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "conversationId",
+              "displayName": "conversationId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "MessageId",
+              "displayName": "MessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "InternetMessageId",
+              "displayName": "InternetMessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "createdAt",
+              "displayName": "createdAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "updatedAt",
+              "displayName": "updatedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4464,
+        -320
+      ],
+      "id": "16f10b69-3d23-4c11-8882-216fb47e3e11",
+      "name": "update_case1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_DOC_ID}",
+          "mode": "list",
+          "cachedResultName": "CaseRegistry",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_SHEET_GID}",
+          "mode": "list",
+          "cachedResultName": "Cases",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "caseId",
+              "lookupValue": "={{ $json.caseId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4544,
+        192
+      ],
+      "id": "81c47ae0-5be4-4d91-b570-b2e7d1d3a389",
+      "name": "fetch_case3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.unitMatch }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "8a8f8a8b-e07d-417a-b851-a63c5e122f2a"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "dea1c92c-ad4e-45ab-ab95-de7a3adc876e",
+                    "leftValue": "={{ $json.unitMatch }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        4752,
+        -320
+      ],
+      "id": "02d57b87-2f27-4e8c-9b61-85ad5d4cd5ba",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node (JavaScript)\n// Expects current input item to have stringified JSON fields:\n// - requestedItem: '[{ name, requestedQuantity, requestedUnit, requestedLength?, requestedDimension? }]'\n// - refinMatch:    '[{ id, baseUnitOfMeasure, specWeight, length, ... }]'\n// Returns one output item per product with converted qty to match baseUnitOfMeasure.\n\nfunction toNumber(x, def = null) {\n  const n = Number(x);\n  return Number.isFinite(n) ? n : def;\n}\n\nconst input = items[0]?.json ?? {};\nconst caseId = input.caseId;\n\nlet requested = [];\nlet matched = [];\n\ntry {\n  requested = Array.isArray(input.requestedItem)\n    ? input.requestedItem\n    : JSON.parse(input.requestedItem || \"[]\");\n} catch (e) {\n  throw new Error(\"requestedItem is not valid JSON array\");\n}\n\ntry {\n  matched = Array.isArray(input.refinMatch)\n    ? input.refinMatch\n    : JSON.parse(input.refinMatch || \"[]\");\n} catch (e) {\n  throw new Error(\"refinMatch is not valid JSON array\");\n}\n\nif (!Array.isArray(requested) || !Array.isArray(matched)) {\n  throw new Error(\"requestedItem or refinMatch is not an array\");\n}\n\nconst out = [];\n\nfor (let i = 0; i < requested.length; i++) {\n  const req = requested[i] || {};\n  const mtc = matched[i] || {};\n\n  const rq = toNumber(req.requestedQuantity, 0);\n  const ru = (req.requestedUnit || \"\").toString().trim();             // 'kg' | 'STK' | 'm' | 't'\n  const bu = (mtc.baseUnitOfMeasure || \"\").toString().trim();         // 'KG' | 'STK' (case-insensitive)\n  const sw = toNumber(mtc.specWeight, null);                           // kg per meter\n  const lenMM = toNumber(mtc.length, null);                            // length in mm (per piece)\n\n  // Normalise units to canonical uppercase for branching, but preserve original in output\n  const RU = ru.toUpperCase();\n  const BU = bu.toUpperCase();\n\n  // Basic sanity checks\n  const problems = [];\n  if (!RU) problems.push(\"Missing requestedUnit\");\n  if (!BU) problems.push(\"Missing baseUnitOfMeasure\");\n  if (!Number.isFinite(rq)) problems.push(\"Invalid requestedQuantity\");\n\n  // Some formulas need specWeight and/or length\n  const needsSW = (BU === \"KG\" && (RU === \"STK\" || RU === \"M\")) || (BU === \"STK\" && (RU === \"KG\" || RU === \"T\"));\n  const needsLen = (BU === \"KG\" && RU === \"STK\") || (BU === \"STK\" && (RU === \"KG\" || RU === \"M\" || RU === \"T\"));\n\n  if (needsSW && !Number.isFinite(sw)) problems.push(\"Missing specWeight for conversion\");\n  if (needsLen && !Number.isFinite(lenMM)) problems.push(\"Missing length (mm) for conversion\");\n\n  let convertedQuantity = null;\n  let formulaUsed = null;\n\n  if (problems.length === 0) {\n    if (BU === \"KG\") {\n      if (RU === \"STK\") {\n        // requestedQuantity * specWeight * length / 1000\n        convertedQuantity = rq * sw * (lenMM / 1000);\n        formulaUsed = \"KG := STK * specWeight * (length_mm/1000)\";\n      } else if (RU === \"M\") {\n        // requestedQuantity * specWeight\n        convertedQuantity = rq * sw;\n        formulaUsed = \"KG := M * specWeight\";\n      } else if (RU === \"T\") {\n        // requestedQuantity * 1000\n        convertedQuantity = rq * 1000;\n        formulaUsed = \"KG := T * 1000\";\n      } else if (RU === \"KG\") {\n        convertedQuantity = rq;\n        formulaUsed = \"KG := KG (no conversion)\";\n      } else {\n        problems.push(`Unsupported requestedUnit '${ru}' for baseUnit 'KG'`);\n      }\n    } else if (BU === \"STK\") {\n      if (RU === \"KG\") {\n        // requestedQuantity * 1000 / (specWeight * length)\n        convertedQuantity = (rq * 1000) / (sw * lenMM);\n        formulaUsed = \"STK := KG * 1000 / (specWeight * length_mm)\";\n      } else if (RU === \"M\") {\n        // requestedQuantity * 1000 / length\n        convertedQuantity = (rq * 1000) / lenMM;\n        formulaUsed = \"STK := M * 1000 / length_mm\";\n      } else if (RU === \"T\") {\n        // requestedQuantity * 1_000_000 / (specWeight * length)\n        convertedQuantity = (rq * 1_000_000) / (sw * lenMM);\n        formulaUsed = \"STK := T * 1e6 / (specWeight * length_mm)\";\n      } else if (RU === \"STK\") {\n        convertedQuantity = rq;\n        formulaUsed = \"STK := STK (no conversion)\";\n      } else {\n        problems.push(`Unsupported requestedUnit '${ru}' for baseUnit 'STK'`);\n      }\n    } else {\n      problems.push(`Unsupported baseUnitOfMeasure '${bu}'`);\n    }\n  }\n\n  // Round to 2 decimals for display, keep raw as well\n  const convertedQuantityRounded = Number.isFinite(convertedQuantity)\n    ? Math.round(convertedQuantity * 100) / 100\n    : null;\n\n  out.push({\n    json: {\n      caseId,\n      itemIndex: i,\n      productName: req.name ?? mtc.displayName ?? null,\n\n      // Requested, as provided\n      requested: {\n        quantity: rq,\n        unit: ru,\n        requestedLength_mm: req.requestedLength ?? null,\n        requestedDimension: req.requestedDimension ?? null,\n      },\n\n      // Match info relevant for conversion\n      match: {\n        id: mtc.id ?? null,\n        displayName: mtc.displayName ?? null,\n        baseUnitOfMeasure: bu,\n        specWeight: sw,\n        length_mm: lenMM,\n      },\n\n      // Conversion result\n      converted: {\n        quantity_raw: convertedQuantity,\n        quantity: convertedQuantityRounded,\n        unit: bu, // converted unit matches baseUnitOfMeasure\n        formulaUsed,\n      },\n\n      // Flags / diagnostics\n      unitMatchInput: input.unitMatch ?? null,\n      convertUnit: problems.length === 0,\n      issues: problems.length ? problems : null,\n      timestamp: new Date().toISOString(),\n    },\n  });\n}\n\n// IMPORTANT for n8n: return one array element per output item\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4752,
+        -512
+      ],
+      "id": "0314ace9-07ec-488a-9484-7df8f3cf6c53",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_DOC_ID}",
+          "mode": "list",
+          "cachedResultName": "CaseRegistry",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_SHEET_GID}",
+          "mode": "list",
+          "cachedResultName": "Cases",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "caseId",
+              "lookupValue": "={{ $json.caseId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4752,
+        -768
+      ],
+      "id": "9c66aac1-dd58-4332-b9b9-e0aa0cf9e19a",
+      "name": "fetch_case2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_DOC_ID}",
+          "mode": "list",
+          "cachedResultName": "CaseRegistry",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_SHEET_GID}",
+          "mode": "list",
+          "cachedResultName": "Cases",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "caseId": "={{ $json.caseId }}",
+            "convertUnit": "={{ $json.converted.quantity }}"
+          },
+          "matchingColumns": [
+            "caseId"
+          ],
+          "schema": [
+            {
+              "id": "caseId",
+              "displayName": "caseId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ticketEmail",
+              "displayName": "ticketEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "customerId",
+              "displayName": "customerId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deliveryRequest",
+              "displayName": "deliveryRequest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deliveryDate",
+              "displayName": "deliveryDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deliveryAddress",
+              "displayName": "deliveryAddress",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deliveryReady",
+              "displayName": "deliveryReady",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "requestedItem",
+              "displayName": "requestedItem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "unitMatch",
+              "displayName": "unitMatch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "convertUnit",
+              "displayName": "convertUnit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "convSuccess",
+              "displayName": "convSuccess",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "matchSuccess",
+              "displayName": "matchSuccess",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "inititalMatchReport",
+              "displayName": "inititalMatchReport",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "matchedItem",
+              "displayName": "matchedItem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "refinMatch",
+              "displayName": "refinMatch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "inititalPurchaseRequest",
+              "displayName": "inititalPurchaseRequest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "intitalReply",
+              "displayName": "intitalReply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "caseUpdate",
+              "displayName": "caseUpdate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "conversationId",
+              "displayName": "conversationId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "MessageId",
+              "displayName": "MessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "InternetMessageId",
+              "displayName": "InternetMessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "createdAt",
+              "displayName": "createdAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "updatedAt",
+              "displayName": "updatedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4752,
+        -640
+      ],
+      "id": "248d1df8-f83e-4573-a0d9-15f8b515eb13",
+      "name": "update_case2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "92e6c019-3108-44c2-b560-81b56401e61f",
+              "leftValue": "={{ $json.deliveryReady }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "4c8fed75-6709-4363-96e8-c69a3269269a",
+              "leftValue": "={{ $json.matchSuccess }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b0563b48-0efa-4f96-a47b-2b8925f8c394",
+              "leftValue": "={{ $json.convSuccess }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5664,
+        -336
+      ],
+      "id": "bd20b621-3031-4367-93ef-22166ea7044b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_DOC_ID}",
+          "mode": "list",
+          "cachedResultName": "CaseRegistry",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_SHEET_GID}",
+          "mode": "list",
+          "cachedResultName": "Cases",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "caseId",
+              "lookupValue": "={{ $json.caseId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        5472,
+        -336
+      ],
+      "id": "c73e289f-6c80-4a2a-b829-bf73b07b88bb",
+      "name": "fetch_case4",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_DOC_ID}",
+          "mode": "list",
+          "cachedResultName": "CaseRegistry",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_SHEET_GID}",
+          "mode": "list",
+          "cachedResultName": "Cases",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "caseId",
+              "lookupValue": "={{ $json.caseId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4912,
+        -336
+      ],
+      "id": "309a1ed2-129e-4ff7-874e-caa4f05bd8a3",
+      "name": "fetch_case5",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_DOC_ID}",
+          "mode": "list",
+          "cachedResultName": "CaseRegistry",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "${GOOGLE_SHEETS_SHEET_GID}",
+          "mode": "list",
+          "cachedResultName": "Cases",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/${GOOGLE_SHEETS_DOC_ID}/edit"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "caseId": "={{ $('fetch_case2').item.json.caseId }}",
+            "convSuccess": "={{ $json.output.convSuccess }}",
+            "deliveryReady": "={{ $json.output.deliveryReady }}"
+          },
+          "matchingColumns": [
+            "caseId"
+          ],
+          "schema": [
+            {
+              "id": "caseId",
+              "displayName": "caseId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ticketEmail",
+              "displayName": "ticketEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "customerId",
+              "displayName": "customerId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deliveryRequest",
+              "displayName": "deliveryRequest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deliveryDate",
+              "displayName": "deliveryDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deliveryAddress",
+              "displayName": "deliveryAddress",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deliveryReady",
+              "displayName": "deliveryReady",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "requestedItem",
+              "displayName": "requestedItem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "unitMatch",
+              "displayName": "unitMatch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "convertUnit",
+              "displayName": "convertUnit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "convSuccess",
+              "displayName": "convSuccess",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "matchSuccess",
+              "displayName": "matchSuccess",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "inititalMatchReport",
+              "displayName": "inititalMatchReport",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "matchedItem",
+              "displayName": "matchedItem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "refinMatch",
+              "displayName": "refinMatch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "inititalPurchaseRequest",
+              "displayName": "inititalPurchaseRequest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "intitalReply",
+              "displayName": "intitalReply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "caseUpdate",
+              "displayName": "caseUpdate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "conversationId",
+              "displayName": "conversationId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "MessageId",
+              "displayName": "MessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "InternetMessageId",
+              "displayName": "InternetMessageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "createdAt",
+              "displayName": "createdAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "updatedAt",
+              "displayName": "updatedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        5344,
+        -336
+      ],
+      "id": "7c76a2c1-1790-4e30-8ef6-fa492f744642",
+      "name": "update_case3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REDACTED",
+          "name": "REPLACE_IN_N8N"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "trigger": {
+      "main": [
+        [
+          {
+            "node": "universal_extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "if_id_found": {
+      "main": [
+        [
+          {
+            "node": "If_case",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "client_not_found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "validate_client_id": {
+      "main": [
+        [
+          {
+            "node": "normalize_client_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "client_not_found": {
+      "main": [
+        []
+      ]
+    },
+    "fetch_case": {
+      "main": [
+        [
+          {
+            "node": "If_guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If_case": {
+      "main": [
+        [
+          {
+            "node": "fetch_case",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extract_case_and_ids": {
+      "main": [
+        [
+          {
+            "node": "thread",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mark_read": {
+      "main": [
+        [
+          {
+            "node": "validate_client_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If_guard": {
+      "main": [
+        [
+          {
+            "node": "update_manager",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "case_not_found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "normalize_client_id": {
+      "main": [
+        [
+          {
+            "node": "if_id_found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "classifier": {
+      "main": [
+        [
+          {
+            "node": "clarify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "classifier_model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "coin_case": {
+      "main": [
+        [
+          {
+            "node": "create_case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Items Supabase",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "classifier",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "universal_extractor": {
+      "main": [
+        [
+          {
+            "node": "extract_case_and_ids",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "case_creator": {
+      "ai_tool": [
+        [
+          {
+            "node": "new_case",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "thread": {
+      "main": [
+        [
+          {
+            "node": "thread_compiler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "thread_compiler": {
+      "main": [
+        [
+          {
+            "node": "context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "context": {
+      "main": [
+        [
+          {
+            "node": "mark_read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "clarify": {
+      "main": [
+        [
+          {
+            "node": "coin_case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "classifier_model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "update_manager",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "llm": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "new_case",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RAM": {
+      "ai_memory": [
+        [
+          {
+            "node": "new_case",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "new_case",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RAM1": {
+      "ai_memory": [
+        [
+          {
+            "node": "update_case",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "llm1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "update_case",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "new_case": {
+      "main": [
+        [
+          {
+            "node": "reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update_case": {
+      "main": [
+        [
+          {
+            "node": "update_case3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "case_update": {
+      "ai_tool": [
+        [
+          {
+            "node": "update_case",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Items Supabase": {
+      "ai_tool": [
+        [
+          {
+            "node": "classifier",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "getQuote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "fetch_case1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "parser3": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "update_case",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "createQuote": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "getQuote": {
+      "main": [
+        [
+          {
+            "node": "pdfConverter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "pdfConverter": {
+      "main": [
+        [
+          {
+            "node": "send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_case": {
+      "main": [
+        [
+          {
+            "node": "fetch_case3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update_manager": {
+      "main": [
+        [
+          {
+            "node": "update_case1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "update_manager",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update_case1": {
+      "main": [
+        [
+          {
+            "node": "fetch_case1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "fetch_case3": {
+      "main": [
+        [
+          {
+            "node": "new_case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "fetch_case5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update_case2": {
+      "main": [
+        [
+          {
+            "node": "fetch_case2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "update_case2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "fetch_case2": {
+      "main": [
+        [
+          {
+            "node": "update_case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "createQuote",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "send1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "fetch_case4": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "fetch_case5": {
+      "main": [
+        [
+          {
+            "node": "update_case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update_case3": {
+      "main": [
+        [
+          {
+            "node": "fetch_case4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1f8f21e1-2574-42e6-8b7c-191f06ff130c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c795f27ed3e9f9bed23deefe3496d8a228d97f1ca519b35f0f73dcfb8056c2b1"
+  },
+  "id": "6oi8gByviKdV5YKp",
+  "tags": []
+}

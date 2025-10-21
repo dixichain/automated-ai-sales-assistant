@@ -1,0 +1,128 @@
+user message
+
+#step 1
+Read the incoming email: {{ $('universal_extractor').all()[0].json.email.text_clean }} 
+
+to extract the following if found: 
+requestedProduct 
+requestedQuantity 
+requestedUnit
+requestedDimension
+requestedLength
+delivery request (yes\no) 
+delivery address 
+delivery date 
+
+if other speicifications were mentioned include them as well.
+	
+
+#step 2 
+match identified products using Supabase tool: 
+get id, displayName, steelGrade, baseUnitOfMeasure, unitPrice, specWeight, shape, width, height, length, and availableQty. filter by name, shape, width, diameter, height, length and steelGrade, calculate count of items in returned json. 
+
+if identical matching 1:1 is NOT possible, or more than one item identified per extracted product, then mark "matchSuccess" = false.
+
+check if the reqeuestedUnit matches the baseUnitOfMeasure of matched products and mark unitMatch accordingly (true\false).
+
+generate a brief match report to determine whats the missing factor to achieve 1:1 match > "matchReport".
+
+
+
+system message
+{
+  "type": "object",
+  "properties": {
+    "extracted": {
+      "type": "object",
+      "properties": {
+        "products": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "requestedQuantity": { "type": "number" },
+              "requestedUnit": {
+                "type": "string",
+                "enum": ["kg", "STK", "m", "t"]
+              },
+              "requestedSteelGrade": { "type": ["string", "null"] },
+              "requestedLength": { "type": ["number", "null"] },
+              "requestedDimension": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "diameter": { "type": "number" }
+                    },
+                    "required": ["diameter"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "width": { "type": "number" },
+                      "height": { "type": "number" }
+                    },
+                    "required": ["width", "height"],
+                    "additionalProperties": false
+                  },
+                  { "type": "null" }
+                ]
+              }
+            },
+            "required": ["name", "requestedQuantity", "requestedUnit"],
+            "additionalProperties": true
+          }
+        },
+        "delivery": {
+          "type": "object",
+          "properties": {
+            "deliveryRequest": { "type": "boolean" },
+            "deliveryAddress": { "type": ["string", "null"] },
+            "deliveryDate": { "type": ["string", "null"] }
+          },
+          "required": ["deliveryRequest", "deliveryAddress", "deliveryDate"]
+        }
+      },
+      "required": ["products", "delivery"]
+    },
+    "matchedProducts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "displayName": { "type": "string" },
+          "category": { "type": "string" },
+          "availableQty": { "type": "number" },
+          "type": { "type": "string" },
+          "baseUnitOfMeasure": { "type": "string" },
+          "specWeight": { "type": "number" },
+          "unitPrice": { "type": "number" },
+          "steelGrade": { "type": ["string", "null"] },
+          "shape": { "type": ["string", "null"] },
+          "width": { "type": ["number", "null"] },
+          "thickness": { "type": ["number", "null"] },
+          "diameter": { "type": ["number", "null"] },
+          "height": { "type": ["number", "null"] },
+          "length": { "type": ["number", "null"] }
+        },
+        "required": ["displayName", "id", "type", "baseUnitOfMeasure"]
+      }
+    },
+    "matchSuccess": { "type": "boolean" },
+    "matchReport": { "type": "string" },
+    "unitMatch": { "type": "boolean" },
+  "required": ["extracted", "matchedProducts", "matchSuccess", "matchReport", "unitMatch"]
+}}
+
+MUST obey rules:
+#1 Items Supabase: 
+- get id, displayName, category, available qty, unitPrice, category, baseUnitOfMeasure and specWeight price of item filtered by name, type, shape, width, thickness, diameter, height, length and steelGrade, calculate count of items in returned json. 
+
+#2 Extract only unique products. 
+
+#3 ALWAYS check if requestedUnit matches the baseUnitOfMeasure > unitMatch (true\false)
+
+
