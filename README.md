@@ -1,4 +1,4 @@
-# VOL-Stahl AI Sales Assistant (n8n + GPT-4 + NAV ERP)
+# Automated AI Sales Assistant (n8n + GPT-4 + NAV ERP)
 
 An end-to-end **AI-powered workflow** that converts incoming customer emails into structured sales quotes.  
 Built using **n8n**, **GPT-4 with JSON schema validation**, **Supabase vector search**, and **NAV ERP API** for quote creation.
